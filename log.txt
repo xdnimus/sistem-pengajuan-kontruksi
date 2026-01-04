@@ -1,0 +1,39 @@
+================================================================================
+LOG AKTIVITAS PROJECT SKRIPSI
+================================================================================
+
+Tanggal Mulai: [26/12/2025]
+Project: [Alkasva Project]
+Developer: [xdnimus]
+
+================================================================================
+ENTRI LOG
+================================================================================
+
+[DD/MM/YYYY - HH:MM] 
+Status: [Planning/Development/Testing/Done]
+Aktivitas: [Deskripsi singkat]
+Detail: [Penjelasan lebih lanjut]
+Progress: [XX%]
+Notes: [Catatan penting jika ada]
+
+---
+
+[DD/MM/YYYY - HH:MM]
+Status: [Planning/Development/Testing/Done]
+Aktivitas: [Deskripsi singkat]
+Detail: [Penjelasan lebih lanjut]
+Progress: [XX%]
+Notes: [Catatan penting jika ada]
+
+---
+
+================================================================================
+RINGKASAN
+================================================================================
+
+Total Progress: [XX%]
+Issue/Bug: [Jika ada]
+Rencana Selanjutnya: [Aktivitas berikutnya]
+
+================================================================================

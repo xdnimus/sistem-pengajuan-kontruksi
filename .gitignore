@@ -1,0 +1,5 @@
+/vendor
+/uploads
+klien/uploads
+.env
+.DS_Store
