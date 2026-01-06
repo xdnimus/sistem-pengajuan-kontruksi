@@ -67,3 +67,13 @@ CREATE TABLE transaksi (
     snap_token VARCHAR(255),
     waktu_transaksi TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS chat (
+    id_chat INT AUTO_INCREMENT PRIMARY KEY,
+    klien_id INT NOT NULL,
+    pengirim ENUM('admin', 'klien') NOT NULL,
+    pesan TEXT NOT NULL,
+    waktu TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    status_baca TINYINT(1) DEFAULT 0,
+    FOREIGN KEY (klien_id) REFERENCES klien(klien_id) ON DELETE CASCADE
+);

@@ -426,5 +426,121 @@ $nama_klien = $_SESSION['name'];
             });
         });
     </script>
+
+    <!-- Floating Chat Button -->
+
+    <a href="javascript:void(0)" class="fixed bottom-8 right-8 z-50 group animate-slide-in" style="animation-delay: 0.5s;" onclick="openChatBox()">
+        <div class="relative w-16 h-16 bg-gradient-to-r from-alkasva-blue to-purple-600 rounded-full flex items-center justify-center shadow-2xl hover:scale-110 transition-transform duration-300">
+            <i class="fa-solid fa-comments text-white text-2xl group-hover:rotate-6 transition-transform"></i>
+            <span class="absolute top-0 right-0 flex h-4 w-4">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-4 w-4 bg-red-500 border-2 border-white"></span>
+            </span>
+        </div>
+        <span class="absolute right-full mr-4 top-1/2 -translate-y-1/2 bg-gray-900 text-white text-xs font-medium px-3 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap shadow-lg pointer-events-none">
+            Hubungi Admin
+            <div class="absolute top-1/2 -right-1 -mt-1 w-2 h-2 bg-gray-900 rotate-45"></div>
+        </span>
+    </a>
+
+    <div id="chatBox" class="fixed bottom-24 right-8 z-50 hidden w-96 bg-white rounded-2xl shadow-2xl border border-gray-200 flex flex-col" style="height: 500px;">
+        <div class="bg-gradient-to-r from-alkasva-blue to-purple-600 text-white p-4 rounded-t-2xl flex justify-between items-center shadow-md">
+            <h3 class="font-bold text-lg flex items-center gap-2"><i class="fa-solid fa-headset"></i> Admin Support</h3>
+            <button onclick="closeChatBox()" class="text-white hover:text-gray-200 transition">
+                <i class="fa-solid fa-times text-xl"></i>
+            </button>
+        </div>
+
+        <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50">
+            <div class="bg-blue-100 text-gray-800 p-3 rounded-lg rounded-tl-none text-sm max-w-xs shadow-sm border border-blue-200">
+                Halo! Ada yang bisa kami bantu terkait proyek Anda?
+            </div>
+        </div>
+
+        <div class="p-4 border-t border-gray-200 flex gap-2 bg-white rounded-b-2xl">
+            <input type="text" id="chatInput" placeholder="Ketik pesan..." class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-alkasva-blue focus:ring-1 focus:ring-alkasva-blue text-sm transition">
+            <button onclick="sendMessage()" class="bg-alkasva-blue text-white px-4 py-2 rounded-lg hover:bg-blue-900 transition shadow-md">
+                <i class="fa-solid fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. LOGIK NAVIGASI & PROGRESS BAR ---
+        document.querySelectorAll('nav a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                // Biarkan default behavior
+            });
+        });
+
+        window.addEventListener('load', () => {
+            document.querySelectorAll('.progress-fill').forEach(bar => {
+                const width = bar.getAttribute('data-width');
+                setTimeout(() => { bar.style.width = width + '%'; }, 100);
+            });
+        });
+
+        // --- 2. LOGIKA CHAT REAL-TIME ---
+        let chatInterval; 
+
+        function openChatBox() {
+            document.getElementById('chatBox').classList.remove('hidden');
+            loadChat(); // Load pesan saat dibuka
+            chatInterval = setInterval(loadChat, 2000); // Auto-refresh setiap 2 detik
+        }
+
+        function closeChatBox() {
+            document.getElementById('chatBox').classList.add('hidden');
+            clearInterval(chatInterval); // Stop auto-refresh biar hemat memori
+        }
+
+        // Fungsi Kirim Pesan
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (message) {
+                try {
+                    await fetch('chat/send_chat.php', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({ pesan: message })
+                    });
+
+                    input.value = ''; // Kosongkan input
+                    loadChat(); // Refresh chat box langsung agar pesan muncul
+                    
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert("Gagal mengirim pesan. Pastikan koneksi internet lancar.");
+                }
+            }
+        }
+
+        // Fungsi Ambil Pesan dari Database
+        function loadChat() {
+            const messagesDiv = document.getElementById('chatMessages');
+            
+                 fetch('chat/get_chat.php')
+                .then(response => response.text())
+                .then(data => {
+                    // Cek apakah user sedang scroll di bawah (agar tidak loncat saat baca chat lama)
+                    const isScrolledToBottom = messagesDiv.scrollHeight - messagesDiv.clientHeight <= messagesDiv.scrollTop + 100;
+
+                    messagesDiv.innerHTML = data;
+
+                    // Jika user di posisi bawah, auto scroll ke pesan baru
+                    if (isScrolledToBottom || messagesDiv.scrollTop === 0) {
+                        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+                    }
+                })
+                .catch(err => console.error(err));
+        }
+
+        // Event Listener untuk Tombol Enter
+        document.getElementById('chatInput')?.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
 </body>
 </html>
