@@ -190,114 +190,161 @@ $status_bayar = "Belum Lunas";
                                 <tr>
                                     <th class="px-6 py-4 font-semibold text-gray-600 text-sm">ID Transaksi</th>
                                     <th class="px-6 py-4 font-semibold text-gray-600 text-sm">Keterangan</th>
-                                    <th class="px-6 py-4 font-semibold text-gray-600 text-sm">Tanggal</th>
+                                    <th class="px-6 py-4 font-semibold text-gray-600 text-sm text-center">Kode Bayar</th> <th class="px-6 py-4 font-semibold text-gray-600 text-sm">Tanggal</th>
                                     <th class="px-6 py-4 font-semibold text-gray-600 text-sm text-right">Nominal</th>
                                     <th class="px-6 py-4 font-semibold text-gray-600 text-sm text-center">Status</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-100">
-                                <?php
-                                // AMBIL DATA DARI TABEL TRANSAKSI
-                                $query_trx = "SELECT * FROM transaksi WHERE klien_id = '$id_klien' ORDER BY waktu_transaksi DESC";
-                                $result_trx = mysqli_query($conn, $query_trx);
+                            <?php
+                            $query_trx = "SELECT * FROM transaksi WHERE klien_id = '$id_klien' ORDER BY waktu_transaksi DESC";
+                            $result_trx = mysqli_query($conn, $query_trx);
 
-                                if(mysqli_num_rows($result_trx) > 0) {
-                                    while($row = mysqli_fetch_assoc($result_trx)) {
-                                        $status_badge = '';
-                                        if($row['status_transaksi'] == 'success') {
-                                            $status_badge = '<span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-bold">BERHASIL</span>';
-                                        } else if($row['status_transaksi'] == 'pending') {
-                                            $status_badge = '<span class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-xs font-bold">MENUNGGU</span>';
-                                        } else {
-                                            $status_badge = '<span class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-xs font-bold">GAGAL</span>';
-                                        }
-                                ?>
-                                <tr class="hover:bg-gray-50 transition">
-                                    <td class="px-6 py-4 text-sm font-mono text-gray-500"><?php echo substr($row['order_id'], 0, 15); ?>...</td>
-                                    <td class="px-6 py-4 text-sm font-medium text-gray-800"><?php echo $row['tipe_pembayaran']; ?></td>
-                                    <td class="px-6 py-4 text-sm text-gray-500"><?php echo date('d M Y H:i', strtotime($row['waktu_transaksi'])); ?></td>
-                                    <td class="px-6 py-4 text-sm font-bold text-gray-800 text-right">Rp <?php echo number_format($row['gross_amount'], 0, ',', '.'); ?></td>
-                                    <td class="px-6 py-4 text-center"><?php echo $status_badge; ?></td>
-                                </tr>
-                                <?php 
-                                    } 
+                            if(mysqli_num_rows($result_trx) > 0) {
+                                while($row = mysqli_fetch_assoc($result_trx)) {
+                                    // Logika Warna Status
+                                    if($row['status_transaksi'] == 'success') {
+                                        $status_badge = '<span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-bold">BERHASIL</span>';
+                                    } else if($row['status_transaksi'] == 'pending') {
+                                        $status_badge = '<span class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-xs font-bold">MENUNGGU</span>';
+                                    } else {
+                                        $status_badge = '<span class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-xs font-bold">GAGAL</span>';
+                                    }
+
+                               // Di dalam loop while ($row = mysqli_fetch_assoc($result_trx))
+                                $nomor_va = $row['nomor_va'] ?? ''; 
+                                $token_lama = $row['snap_token'] ?? '';
+                                $order_id_lama = $row['order_id'];
+
+                                if($row['status_transaksi'] == 'success') {
+                                    $display_token = '<div class="flex items-center justify-center text-green-600 gap-1 text-xs font-bold">
+                                                        <i class="fa-solid fa-circle-check"></i> LUNAS
+                                                    </div>';
+                                } else if($row['status_transaksi'] == 'pending') {
+                                    if (!empty($nomor_va)) {
+                                        // Jika VA sudah ada, tampilkan VA dan tombol copy
+                                        $display_token = '
+                                            <div class="inline-flex items-center gap-2 bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-200 cursor-pointer" 
+                                                onclick="copyToClipboard(\'' . $nomor_va . '\')">
+                                                <span class="font-mono text-xs text-alkasva-blue font-bold">' . $nomor_va . '</span>
+                                                <i class="fa-regular fa-copy text-alkasva-blue text-xs"></i>
+                                            </div>';
+                                    } else {
+                                        // JIKA USER LUPA COPY / BELUM PILIH BANK: Tampilkan tombol Lanjutkan
+                                        $display_token = '
+                                            <button onclick="lanjutkanPembayaran(\'' . $token_lama . '\', \'' . $order_id_lama . '\')" 
+                                                    class="bg-orange-500 text-white text-[10px] px-3 py-1.5 rounded-lg hover:bg-orange-600 transition shadow-sm font-bold flex items-center gap-1 mx-auto">
+                                                <i class="fa-solid fa-external-link text-[8px]"></i> Bayar Ulang / Lanjut
+                                            </button>';
+                                    }
                                 } else {
-                                    echo '<tr><td colspan="5" class="px-6 py-8 text-center text-gray-400 italic">Belum ada riwayat transaksi.</td></tr>';
+                                    $display_token = '<span class="text-gray-400 text-xs">-</span>';
                                 }
-                                ?>
-                            </tbody>
+                            ?>
+                            <tr class="hover:bg-gray-50 transition">
+                                <td class="px-6 py-4 text-sm font-mono text-gray-500"><?php echo substr($row['order_id'], 0, 10); ?>...</td>
+                                <td class="px-6 py-4 text-sm font-medium text-gray-800"><?php echo $row['tipe_pembayaran']; ?></td>
+                                
+                                <td class="px-6 py-4 text-center">
+                                    <?php echo $display_token; ?>
+                                </td>
+
+                                <td class="px-6 py-4 text-sm text-gray-500"><?php echo date('d M Y H:i', strtotime($row['waktu_transaksi'])); ?></td>
+                                <td class="px-6 py-4 text-sm font-bold text-gray-800 text-right">Rp <?php echo number_format($row['gross_amount'], 0, ',', '.'); ?></td>
+                                <td class="px-6 py-4 text-center"><?php echo $status_badge; ?></td>
+                            </tr>
+                            <?php 
+                                } 
+                            } else {
+                                echo '<tr><td colspan="6" class="px-6 py-8 text-center text-gray-400 italic">Belum ada riwayat transaksi.</td></tr>';
+                            }
+                            ?>
+                        </tbody>
                         </table>
                     </div>
                 </div>
 
             </div>
         </main>
-    </div>
+        <script>
+    // Fungsi Utama: Memulai Pembayaran Baru
+    async function bayarSekarang(idPengajuan, jumlahBayar, tipeBayar) {
+        const btn = document.getElementById('pay-button');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Memproses...';
+        btn.disabled = true;
 
-    <script>
-        async function bayarSekarang(idPengajuan, jumlahBayar, tipeBayar) {
-            const btn = document.getElementById('pay-button');
-            const originalText = btn.innerHTML;
-            
-            // Ubah tombol jadi Loading
-            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Memproses...';
-            btn.disabled = true;
-            btn.classList.add('opacity-70', 'cursor-not-allowed');
+        try {
+            const response = await fetch('token_midtrans.php', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ id_pengajuan: idPengajuan, amount: jumlahBayar, tipe: tipeBayar })
+            });
+            const result = await response.json();
 
-            try {
-                // 1. Minta Token ke Backend (token_midtrans.php)
-                const response = await fetch('token_midtrans.php', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({
-                        id_pengajuan: idPengajuan,
-                        amount: jumlahBayar,
-                        tipe: tipeBayar
-                    })
+            if(result.token) {
+                window.snap.pay(result.token, {
+                    onSuccess: function(res){
+                        let va = res.va_numbers ? res.va_numbers[0].va_number : '';
+                        updateStatusDatabase(res.order_id, 'success', va);
+                    },
+                    onPending: function(res){
+                        let va = res.va_numbers ? res.va_numbers[0].va_number : (res.permata_va_number || '');
+                        updateStatusDatabase(res.order_id, 'pending', va);
+                    },
+                    onError: function(res){
+                        updateStatusDatabase(res.order_id, 'failure');
+                    },
+                    onClose: function(){
+                        btn.innerHTML = originalText;
+                        btn.disabled = false;
+                        location.reload();
+                    }
                 });
-                
-                const result = await response.json();
-
-                if(result.token) {
-                    // 2. Munculkan Pop-up Midtrans
-                    window.snap.pay(result.token, {
-                        onSuccess: function(result){
-                            updateStatusDatabase(result.order_id, 'success');
-                        },
-                        onPending: function(result){
-                            updateStatusDatabase(result.order_id, 'pending');
-                        },
-                        onError: function(result){
-                            updateStatusDatabase(result.order_id, 'failure');
-                        },
-                        onClose: function(){
-                            alert('Anda menutup popup tanpa menyelesaikan pembayaran');
-                            // Reset tombol
-                            btn.innerHTML = originalText;
-                            btn.disabled = false;
-                            btn.classList.remove('opacity-70', 'cursor-not-allowed');
-                        }
-                    });
-                } else {
-                    alert('Gagal mendapatkan token: ' + (result.error || 'Unknown Error'));
-                    btn.innerHTML = originalText;
-                    btn.disabled = false;
-                    btn.classList.remove('opacity-70', 'cursor-not-allowed');
-                }
-
-            } catch (error) {
-                console.error(error);
-                alert('Terjadi kesalahan koneksi.');
-                btn.innerHTML = originalText;
-                btn.disabled = false;
-                btn.classList.remove('opacity-70', 'cursor-not-allowed');
             }
+        } catch (error) {
+            console.error(error);
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }
+    }
+
+    // Fungsi Lanjutkan: Untuk Transaksi yang sudah ada di tabel (PENTING!)
+    function lanjutkanPembayaran(token, orderId) {
+        if (!token) {
+            alert("Token tidak ditemukan.");
+            return;
         }
 
-        // Fungsi Update Status ke Database
-        function updateStatusDatabase(orderId, status) {
-            window.location.href = "update_status_transaksi.php?order_id=" + orderId + "&status=" + status;
-        }
-    </script>
+        window.snap.pay(token, { // Perbaikan: Gunakan variabel 'token' dari parameter
+            onSuccess: function(res) {
+                let va = res.va_numbers ? res.va_numbers[0].va_number : '';
+                updateStatusDatabase(res.order_id, 'success', va);
+            },
+            onPending: function(res) {
+                let va = res.va_numbers ? res.va_numbers[0].va_number : (res.permata_va_number || '');
+                updateStatusDatabase(res.order_id, 'pending', va);
+            },
+            onError: function(res) {
+                updateStatusDatabase(res.order_id, 'failure');
+            },
+            onClose: function() {
+                location.reload();
+            }
+        });
+    }
+
+    // Fungsi Helper: Redirect ke file PHP update
+    function updateStatusDatabase(orderId, status, vaNumber = '') {
+        window.location.href = `update_status_transaksi.php?order_id=${orderId}&status=${status}&va_number=${vaNumber}`;
+    }
+
+    function copyToClipboard(text) {
+        if (!text || text === '-') return;
+        navigator.clipboard.writeText(text).then(() => {
+            alert("Nomor VA Berhasil Disalin!");
+        });
+    }
+</script>
 </body>
 </html>

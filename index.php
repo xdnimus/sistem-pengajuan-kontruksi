@@ -770,7 +770,7 @@ $projects = [
                 addMessage('bot', data.reply);
             } catch (error) {
                 removeMessage(loadingId);
-                addMessage('bot', 'Maaf, server AI sedang offline. Pastikan file app.py sudah dijalankan.');
+                addMessage('bot', 'Maaf, server AI sedang offline... Silakan coba lagi nanti.');
             }
         }
 

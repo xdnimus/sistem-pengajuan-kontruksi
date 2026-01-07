@@ -55,7 +55,7 @@ try {
     // Format: TRX-IDPROYEK-TIMESTAMP-RANDOM
     $order_id = "TRX-" . $id_pengajuan . "-" . time() . "-" . rand(100, 999);
 
-    // 8. Parameter Midtrans
+      // 8. Parameter Midtrans (Update: Tambahkan bank transfer jika ingin VA spesifik)
     $params = [
         'transaction_details' => [
             'order_id' => $order_id,
@@ -65,6 +65,7 @@ try {
             'first_name' => $nama_klien,
             'email' => $email_klien,
         ],
+        'enabled_payments' => ['bank_transfer', 'gopay', 'shopeepay'], // Opsional: Batasi metode
         'item_details' => [
             [
                 'id' => 'ITEM-' . $id_pengajuan,
@@ -78,9 +79,9 @@ try {
     // 9. Request Token ke Midtrans
     $snapToken = \Midtrans\Snap::getSnapToken($params);
 
-    // 10. Simpan Transaksi ke Database (Pending)
-    $query = "INSERT INTO transaksi (order_id, id_pengajuan, klien_id, gross_amount, tipe_pembayaran, status_transaksi, snap_token)
-              VALUES ('$order_id', '$id_pengajuan', '$id_klien', '$amount', '$tipe', 'pending', '$snapToken')";
+    // 10. Simpan Transaksi ke Database (Tambahkan kolom nomor_va meskipun kosong di awal)
+    $query = "INSERT INTO transaksi (order_id, id_pengajuan, klien_id, gross_amount, tipe_pembayaran, status_transaksi, snap_token, nomor_va)
+          VALUES ('$order_id', '$id_pengajuan', '$id_klien', '$amount', '$tipe', 'pending', '$snapToken', '')";
     
     if(!mysqli_query($conn, $query)) {
         throw new Exception("Database Error: " . mysqli_error($conn));
