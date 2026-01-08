@@ -124,40 +124,40 @@ $result_inbox = mysqli_query($conn, $query_inbox);
             </header>
 
             <div class="p-8 space-y-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full animate-slide-in">
                 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 animate-slide-in">
-                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center gap-4 hover:shadow-md transition">
-                        <div class="w-12 h-12 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xl"><i class="fa-solid fa-building"></i></div>
-                        <div>
-                            <p class="text-gray-500 text-xs font-semibold uppercase">Total Proyek</p>
-                            <h3 class="text-2xl font-bold text-gray-800"><?php echo $d_proyek['total']; ?></h3>
-                        </div>
+                <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-100 flex flex-col items-center justify-center gap-4 hover:shadow-md transition w-full">
+                    <div class="w-14 h-14 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-2xl shadow-inner">
+                        <i class="fa-solid fa-building"></i>
                     </div>
-
-                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center gap-4 hover:shadow-md transition">
-                        <div class="w-12 h-12 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center text-xl"><i class="fa-solid fa-users"></i></div>
-                        <div>
-                            <p class="text-gray-500 text-xs font-semibold uppercase">Total Klien</p>
-                            <h3 class="text-2xl font-bold text-gray-800"><?php echo $d_klien['total']; ?></h3>
-                        </div>
-                    </div>
-
-                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center gap-4 hover:shadow-md transition">
-                        <div class="w-12 h-12 rounded-full bg-green-100 text-green-600 flex items-center justify-center text-xl"><i class="fa-solid fa-wallet"></i></div>
-                        <div>
-                            <p class="text-gray-500 text-xs font-semibold uppercase">Pemasukan</p>
-                            <h3 class="text-xl font-bold text-gray-800">Rp <?php echo number_format($total_duit, 0, ',', '.'); ?></h3>
-                        </div>
-                    </div>
-
-                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center gap-4 hover:shadow-md transition">
-                        <div class="w-12 h-12 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center text-xl"><i class="fa-solid fa-bell"></i></div>
-                        <div>
-                            <p class="text-gray-500 text-xs font-semibold uppercase">Perlu Tindakan</p>
-                            <h3 class="text-2xl font-bold text-gray-800"><?php echo $d_pending['total']; ?></h3>
-                        </div>
+                    <div class="text-center">
+                        <p class="text-gray-500 text-xs font-bold uppercase tracking-wider">Total Proyek</p>
+                        <h3 class="text-3xl font-extrabold text-gray-800 mt-1"><?php echo $d_proyek['total']; ?></h3>
                     </div>
                 </div>
+
+                <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-100 flex flex-col items-center justify-center gap-4 hover:shadow-md transition w-full">
+                    <div class="w-14 h-14 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center text-2xl shadow-inner">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-gray-500 text-xs font-bold uppercase tracking-wider">Total Klien</p>
+                        <h3 class="text-3xl font-extrabold text-gray-800 mt-1"><?php echo $d_klien['total']; ?></h3>
+                    </div>
+                </div>
+
+                <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-100 flex flex-col items-center justify-center gap-4 hover:shadow-md transition w-full">
+                    <div class="w-14 h-14 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center text-2xl shadow-inner">
+                        <i class="fa-solid fa-bell"></i>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-gray-500 text-xs font-bold uppercase tracking-wider">Perlu Tindakan</p>
+                        <h3 class="text-3xl font-extrabold text-gray-800 mt-1"><?php echo $d_pending['total']; ?></h3>
+                    </div>
+                </div>
+
+            </div>
+        </div>
 
                 <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden animate-slide-in" style="animation-delay: 0.1s;">
                     <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center">

@@ -14,6 +14,7 @@ if ($_SESSION['role'] !== 'klien') {
     exit;
 }
 
+$id_klien_login = $_SESSION['user_id'];
 $nama_klien = $_SESSION['name'];
 ?>
 
@@ -300,111 +301,87 @@ $nama_klien = $_SESSION['name'];
                         </div>
                     </div>
                 </section>
+            <div class="animate-slide-in" style="animation-delay: 0.1s;">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+                <h3 class="text-lg font-bold text-gray-800 mb-6">Laporan Progress Mingguan</h3>
 
-                <section class="mb-10 animate-slide-in" style="animation-delay: 0.1s;">
-                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
-                        <div class="flex justify-between items-end mb-6">
-                            <div>
-                                <h3 class="text-lg font-bold text-gray-800">Estimasi Penyelesaian Proyek</h3>
-                                <p class="text-sm text-gray-500 mt-1">Rumah Tinggal Type 45 - Palembang</p>
-                            </div>
-                            <span class="text-3xl font-bold text-alkasva-blue">50%</span>
-                        </div>
+                    <?php
+                    // QUERY: Ambil data progress milik klien ini
+                    $query_prog = "SELECT prog.*, p.alamat 
+                                   FROM progress_proyek prog
+                                   JOIN pengajuan p ON prog.id_pengajuan = p.id_pengajuan
+                                   WHERE p.klien_id = '$id_klien_login'
+                                   ORDER BY prog.id_progress DESC";
+                    
+                    $result_prog = mysqli_query($conn, $query_prog);
 
-                        <div class="w-full bg-gray-200 rounded-full h-4 overflow-hidden">
-                            <div class="progress-fill bg-gradient-to-r from-alkasva-blue to-blue-500 h-full rounded-full shadow-lg relative" style="width: 0%;" data-width="50">
-                                <div class="absolute top-0 left-0 bottom-0 right-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-[shimmer_2s_infinite]"></div>
-                            </div>
-                        </div>
+                    if (mysqli_num_rows($result_prog) > 0) {
+                        while ($row_prog = mysqli_fetch_assoc($result_prog)) {
+                            $minggu = htmlspecialchars($row_prog['minggu_ke']);
+                            $tgl_lapor = date('d M Y', strtotime($row_prog['tanggal_laporan']));
+                            $status = htmlspecialchars($row_prog['status_pekerjaan']);
+                            $persen = (int) $row_prog['persentase'];
+                            $file_bukti = htmlspecialchars($row_prog['file_bukti']);
+                            
+                            // Tentukan Warna Bar berdasarkan persentase
+                            $bar_color = 'bg-alkasva-blue';
+                            if($persen == 100) $bar_color = 'bg-green-500';
+                            elseif($persen < 30) $bar_color = 'bg-yellow-500';
+                    ?>
+
+                    <div class="bg-white rounded-xl shadow-lg border border-gray-100 p-6 relative overflow-hidden mb-6 group transition hover:-translate-y-1 hover:shadow-xl">
                         
-                        <div class="flex justify-between mt-4 text-sm font-medium text-gray-600">
-                            <span>Mulai: 10 Nov 2025</span>
-                            <span>Estimasi: 20 Feb 2026</span>
-                        </div>
-                    </div>
-                </section>
-
-                <section style="animation-delay: 0.2s;" class="animate-slide-in">
-                    <div class="flex justify-between items-center mb-6">
-                        <h2 class="text-lg font-bold text-gray-700">Proyek Aktif</h2>
-                        <a href="#" class="text-blue-600 hover:text-blue-800 text-sm font-semibold transition">Lihat Semua →</a>
-                    </div>
-
-                    <!-- PROJECT CARD 1 -->
-                    <div class="bg-white rounded-lg p-6 card-hover shadow-sm mb-4 border border-gray-100">
                         <div class="flex justify-between items-start mb-4">
-                            <div class="flex-1">
-                                <h3 class="text-md font-bold text-gray-800 hover:text-blue-600 cursor-pointer transition">Membangun Pondasi Rumah</h3>
-                                <p class="text-xs text-gray-500 mt-1">Lokasi: Jl. Sudirman, Jakarta</p>
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800"><?php echo $minggu; ?></h3>
+                                <p class="text-xs text-gray-500 mt-1 font-mono bg-gray-100 px-2 py-1 rounded inline-block">
+                                    <i class="fa-regular fa-calendar mr-1"></i> <?php echo $tgl_lapor; ?>
+                                </p>
                             </div>
-                            <span class="text-sm font-bold text-gray-600 bg-gray-100 px-3 py-1 rounded-full">78%</span>
-                        </div>
-
-                        <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden mb-4">
-                            <div class="progress-fill bg-gradient-to-r from-green-400 to-green-500 h-full rounded-full" style="width: 0%;" data-width="78"></div>
-                        </div>
-
-                        <div class="flex justify-between items-center">
-                            <div class="flex gap-4 text-sm text-gray-600">
-                                <span><i class="fa-solid fa-calendar-days mr-1"></i>25 Nov 2025</span>
-                                <span><i class="fa-solid fa-user-tie mr-1"></i>Tim A</span>
-                            </div>
-                            <span class="px-4 py-1 bg-green-500 text-white text-xs font-bold rounded-full hover:bg-green-600 transition">
-                                <i class="fa-solid fa-circle-check mr-1"></i> Aktif
+                            <span class="px-3 py-1 bg-purple-50 text-purple-700 text-xs font-bold uppercase rounded-full tracking-wide border border-purple-100">
+                                Update Terbaru
                             </span>
                         </div>
+
+                        <div class="mb-2 flex justify-between text-sm font-semibold text-gray-600">
+                            <span>Status: <span class="text-gray-800 font-normal"><?php echo $status; ?></span></span>
+                            <span class="<?php echo ($persen == 100) ? 'text-green-600' : 'text-alkasva-blue'; ?>"><?php echo $persen; ?>% Selesai</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-4 mb-6 overflow-hidden shadow-inner">
+                            <div class="progress-bar-fill <?php echo $bar_color; ?> h-4 rounded-full relative transition-all duration-1000 ease-out" style="width: <?php echo $persen; ?>%;">
+                                <div class="absolute inset-0 bg-white/20 animate-[shimmer_2s_infinite]"></div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col md:flex-row md:items-center gap-4 pt-4 border-t border-gray-100 text-sm">
+                            <div class="flex flex-col">
+                                <span class="text-gray-400 text-xs">Lokasi Proyek</span>
+                                <span class="font-bold text-gray-700 text-xs truncate max-w-[200px]"><?php echo $row_prog['alamat']; ?></span>
+                            </div>
+                            
+                            <div class="md:ml-auto">
+                                <a href="../uploads/progress/<?php echo $file_bukti; ?>" target="_blank" class="flex items-center gap-2 px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-700 transition text-xs font-bold shadow-md hover:shadow-lg">
+                                    <i class="fa-solid fa-camera"></i> Lihat Bukti Lapangan
+                                </a>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- PROJECT CARD 2 -->
-                    <div class="bg-white rounded-lg p-6 card-hover shadow-sm mb-4 border border-gray-100">
-                        <div class="flex justify-between items-start mb-4">
-                            <div class="flex-1">
-                                <h3 class="text-md font-bold text-gray-800 hover:text-blue-600 cursor-pointer transition">Renovasi Kantor</h3>
-                                <p class="text-xs text-gray-500 mt-1">Lokasi: Gedung Merkuri, Surabaya</p>
+                    <?php 
+                        } // End While Progress
+                    } else { 
+                    ?>
+                        <div class="bg-purple-50 border border-purple-100 rounded-xl p-8 text-center">
+                            <div class="w-16 h-16 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                                <i class="fa-solid fa-person-digging"></i>
                             </div>
-                            <span class="text-sm font-bold text-gray-600 bg-gray-100 px-3 py-1 rounded-full">45%</span>
+                            <h3 class="text-lg font-bold text-gray-800">Belum Ada Laporan</h3>
+                            <p class="text-gray-600 text-sm mt-2">Tim proyek belum menginput laporan progress mingguan untuk saat ini.</p>
                         </div>
+                    <?php } ?>
+                </div>
 
-                        <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden mb-4">
-                            <div class="progress-fill bg-gradient-to-r from-yellow-400 to-yellow-500 h-full rounded-full" style="width: 0%;" data-width="45"></div>
-                        </div>
-
-                        <div class="flex justify-between items-center">
-                            <div class="flex gap-4 text-sm text-gray-600">
-                                <span><i class="fa-solid fa-calendar-days mr-1"></i>10 Des 2025</span>
-                                <span><i class="fa-solid fa-user-tie mr-1"></i>Tim B</span>
-                            </div>
-                            <span class="px-4 py-1 bg-yellow-500 text-white text-xs font-bold rounded-full hover:bg-yellow-600 transition">
-                                <i class="fa-solid fa-hourglass-half mr-1"></i> Proses
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- PROJECT CARD 3 -->
-                    <div class="bg-white rounded-lg p-6 card-hover shadow-sm border border-gray-100">
-                        <div class="flex justify-between items-start mb-4">
-                            <div class="flex-1">
-                                <h3 class="text-md font-bold text-gray-800 hover:text-blue-600 cursor-pointer transition">Pembangunan Mall</h3>
-                                <p class="text-xs text-gray-500 mt-1">Lokasi: Pusat Kota, Bandung</p>
-                            </div>
-                            <span class="text-sm font-bold text-gray-600 bg-gray-100 px-3 py-1 rounded-full">20%</span>
-                        </div>
-
-                        <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden mb-4">
-                            <div class="progress-fill bg-gradient-to-r from-blue-400 to-blue-500 h-full rounded-full" style="width: 0%;" data-width="20"></div>
-                        </div>
-
-                        <div class="flex justify-between items-center">
-                            <div class="flex gap-4 text-sm text-gray-600">
-                                <span><i class="fa-solid fa-calendar-days mr-1"></i>30 Jan 2026</span>
-                                <span><i class="fa-solid fa-user-tie mr-1"></i>Tim C</span>
-                            </div>
-                            <span class="px-4 py-1 bg-blue-500 text-white text-xs font-bold rounded-full hover:bg-blue-600 transition">
-                                <i class="fa-solid fa-play-circle mr-1"></i> Dimulai
-                            </span>
-                        </div>
-                    </div>
-                </section>
+            </div>
             </div>
         </main>
     </div>
