@@ -122,54 +122,110 @@ $nama_klien = $_SESSION['name'];
                         <i class="fa-solid fa-folder-open text-alkasva-blue"></i> Dokumen Proyek
                     </h3>
 
-                    <?php
-                    $query_dokumen = "SELECT d.*, p.alamat, p.deskripsi_proyek 
-                                    FROM dokumen_proyek d
-                                    JOIN pengajuan p ON d.id_pengajuan = p.id_pengajuan
-                                    WHERE p.klien_id = '$id_klien_login'
-                                    ORDER BY d.uploaded_at DESC";
-                    
-                    $result_dokumen = mysqli_query($conn, $query_dokumen);
+                  <div class="space-y-4">
+    <?php
+    // 1. QUERY JOIN TABEL TIM_PROYEK
+    // Kita ambil t.nama_tim_proyek lewat LEFT JOIN agar jika id_tim kosong (uploadan admin), query tidak error
+    $query_dokumen = "SELECT d.*, 
+                             p.alamat, 
+                             p.deskripsi_proyek, 
+                             t.nama_tim_proyek 
+                      FROM dokumen_proyek d
+                      JOIN pengajuan p ON d.id_pengajuan = p.id_pengajuan
+                      LEFT JOIN tim_proyek t ON d.id_tim = t.id_tim 
+                      WHERE p.klien_id = '$id_klien_login'
+                      ORDER BY d.uploaded_at DESC";
+    
+    $result_dokumen = mysqli_query($conn, $query_dokumen);
 
-                    if (mysqli_num_rows($result_dokumen) > 0) {
-                        while ($row = mysqli_fetch_assoc($result_dokumen)) {
-                            $tgl_upload = date('d M Y', strtotime($row['uploaded_at']));
-                            $lokasi_proyek = htmlspecialchars($row['alamat']);
-                            $judul_proyek = htmlspecialchars(substr($row['deskripsi_proyek'], 0, 50)); 
-                    ?>
-                        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 relative overflow-hidden hover:shadow-md transition card-hover mb-4">
-                            <div class="flex justify-between items-start mb-2">
-                                <div>
-                                    <h3 class="text-lg font-bold text-gray-800">Paket Dokumen Teknis</h3>
-                                    <p class="text-xs text-gray-500 font-mono"><i class="fa-solid fa-location-dot mr-1"></i> <?php echo $lokasi_proyek; ?></p>
-                                </div>
-                                <span class="px-3 py-1 bg-blue-50 text-alkasva-blue text-xs font-bold uppercase rounded-full border border-blue-100">PRJ-<?php echo str_pad($row['id_pengajuan'], 4, '0', STR_PAD_LEFT); ?></span>
-                            </div>
+    if (!$result_dokumen) {
+        echo '<div class="p-4 bg-red-100 text-red-700 rounded">Error: ' . mysqli_error($conn) . '</div>';
+    } else {
+        if (mysqli_num_rows($result_dokumen) > 0) {
+            while ($row = mysqli_fetch_assoc($result_dokumen)) {
+                $tgl_upload = date('d M Y', strtotime($row['uploaded_at']));
+                $lokasi_proyek = htmlspecialchars($row['alamat']);
+                
+                // 2. LOGIKA PENENTUAN PENGIRIM
+                // Cek apakah kolom nama_tim_proyek ada isinya?
+                if (!empty($row['nama_tim_proyek'])) {
+                    // Jika ada, pakai nama dari tabel tim_proyek
+                    $nama_pengirim = htmlspecialchars($row['nama_tim_proyek']);
+                } else {
+                    // Jika kosong (NULL) atau string kosong, pakai default Admin
+                    $nama_pengirim = 'Admin / Tim Teknis';
+                }
+    ?>
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 relative overflow-hidden hover:shadow-md transition card-hover mb-4 group-card">
+                
+                <div class="flex justify-between items-start mb-3">
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-800">Paket Dokumen Teknis</h3>
+                        <div class="flex flex-col gap-1 mt-1">
+                            <p class="text-xs text-gray-500 font-mono flex items-center">
+                                <i class="fa-solid fa-location-dot mr-1.5 w-3 text-center"></i> <?php echo $lokasi_proyek; ?>
+                            </p>
                             
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-                                <a href="../uploads/desain/<?php echo $row['file_desain']; ?>" target="_blank" class="flex items-center gap-3 p-3 rounded-lg border border-gray-200 hover:border-alkasva-blue hover:bg-blue-50 transition group">
-                                    <div class="w-10 h-10 bg-red-100 text-red-600 rounded-full flex items-center justify-center text-lg"><i class="fa-solid fa-file-pdf"></i></div>
-                                    <div class="flex flex-col">
-                                        <span class="text-sm font-bold text-gray-700 group-hover:text-alkasva-blue">File Desain</span>
-                                        <span class="text-[10px] text-gray-400">Download PDF</span>
-                                    </div>
-                                </a>
-                                <a href="../uploads/rab/<?php echo $row['file_rab']; ?>" target="_blank" class="flex items-center gap-3 p-3 rounded-lg border border-gray-200 hover:border-green-600 hover:bg-green-50 transition group">
-                                    <div class="w-10 h-10 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-lg"><i class="fa-solid fa-file-invoice-dollar"></i></div>
-                                    <div class="flex flex-col">
-                                        <span class="text-sm font-bold text-gray-700 group-hover:text-green-600">File RAB</span>
-                                        <span class="text-[10px] text-gray-400">Download Excel/PDF</span>
-                                    </div>
-                                </a>
-                            </div>
+                            <p class="text-xs text-alkasva-blue font-medium flex items-center">
+                                <i class="fa-solid fa-user-shield mr-1.5 w-3 text-center"></i> 
+                                Dikirim oleh: <strong><?php echo $nama_pengirim; ?></strong>
+                            </p>
                         </div>
-                    <?php 
-                        } 
-                    } else { 
-                        echo '<div class="bg-gray-50 border border-gray-200 rounded-xl p-6 text-center text-sm text-gray-500">Belum ada dokumen desain/RAB yang diupload.</div>';
-                    } 
-                    ?>
+                    </div>
+                    <div class="flex flex-col items-end gap-1">
+                        <span class="px-3 py-1 bg-blue-50 text-alkasva-blue text-xs font-bold uppercase rounded-full border border-blue-100">
+                            PRJ-<?php echo str_pad($row['id_pengajuan'], 4, '0', STR_PAD_LEFT); ?>
+                        </span>
+                        <span class="text-[10px] text-gray-400"><?php echo $tgl_upload; ?></span>
+                    </div>
                 </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5 pt-4 border-t border-gray-50">
+                    
+                    <?php if(!empty($row['file_desain'])): ?>
+                    <a href="../uploads/desain/<?php echo $row['file_desain']; ?>" target="_blank" class="flex items-center gap-3 p-3 rounded-lg border border-gray-200 hover:border-alkasva-blue hover:bg-blue-50 transition group">
+                        <div class="w-10 h-10 bg-red-100 text-red-600 rounded-full flex items-center justify-center text-lg shadow-sm group-hover:scale-110 transition">
+                            <i class="fa-solid fa-file-pdf"></i>
+                        </div>
+                        <div class="flex flex-col">
+                            <span class="text-sm font-bold text-gray-700 group-hover:text-alkasva-blue transition">File Desain</span>
+                            <span class="text-[10px] text-gray-400">Download PDF</span>
+                        </div>
+                    </a>
+                    <?php else: ?>
+                        <div class="flex items-center gap-3 p-3 rounded-lg border border-dashed border-gray-300 bg-gray-50 opacity-60 cursor-not-allowed">
+                            <div class="w-10 h-10 bg-gray-200 text-gray-400 rounded-full flex items-center justify-center text-lg"><i class="fa-solid fa-file-excel"></i></div>
+                            <span class="text-xs font-bold text-gray-400">Desain Kosong</span>
+                        </div>
+                    <?php endif; ?>
+
+                    <?php if(!empty($row['file_rab'])): ?>
+                    <a href="../uploads/rab/<?php echo $row['file_rab']; ?>" target="_blank" class="flex items-center gap-3 p-3 rounded-lg border border-gray-200 hover:border-green-600 hover:bg-green-50 transition group">
+                        <div class="w-10 h-10 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-lg shadow-sm group-hover:scale-110 transition">
+                            <i class="fa-solid fa-file-invoice-dollar"></i>
+                        </div>
+                        <div class="flex flex-col">
+                            <span class="text-sm font-bold text-gray-700 group-hover:text-green-600 transition">File RAB</span>
+                            <span class="text-[10px] text-gray-400">Download RAB</span>
+                        </div>
+                    </a>
+                    <?php else: ?>
+                        <div class="flex items-center gap-3 p-3 rounded-lg border border-dashed border-gray-300 bg-gray-50 opacity-60 cursor-not-allowed">
+                            <div class="w-10 h-10 bg-gray-200 text-gray-400 rounded-full flex items-center justify-center text-lg"><i class="fa-solid fa-file-excel"></i></div>
+                            <span class="text-xs font-bold text-gray-400">RAB Kosong</span>
+                        </div>
+                    <?php endif; ?>
+                    
+                </div>
+            </div>
+    <?php 
+            } 
+        } else { 
+            echo '<div class="p-8 text-center text-gray-500 bg-gray-50 rounded-xl border border-gray-200">Belum ada dokumen yang diupload.</div>';
+        }
+    } 
+    ?>
+</div>
 
 
                 <div>
@@ -177,14 +233,18 @@ $nama_klien = $_SESSION['name'];
                         <i class="fa-solid fa-bars-progress text-purple-600"></i> Laporan Progress Lapangan
                     </h3>
 
-                    <?php
-                    // QUERY: Ambil data progress milik klien ini
-                    $query_prog = "SELECT prog.*, p.alamat 
-                                   FROM progress_proyek prog
-                                   JOIN pengajuan p ON prog.id_pengajuan = p.id_pengajuan
-                                   WHERE p.klien_id = '$id_klien_login'
-                                   ORDER BY prog.id_progress DESC";
                     
+                    <?php
+                    // QUERY: Ambil data progress + Nama Pengirim (Tim Proyek)
+                    $query_prog = "SELECT prog.*, 
+                                        p.alamat, 
+                                        COALESCE(t.nama_tim_proyek, 'Admin / Tim Teknis') AS nama_pelapor
+                                FROM progress_proyek prog
+                                JOIN pengajuan p ON prog.id_pengajuan = p.id_pengajuan
+                                LEFT JOIN tim_proyek t ON prog.id_tim = t.id_tim 
+                                WHERE p.klien_id = '$id_klien_login'
+                                ORDER BY prog.id_progress DESC";
+
                     $result_prog = mysqli_query($conn, $query_prog);
 
                     if (mysqli_num_rows($result_prog) > 0) {
@@ -194,6 +254,7 @@ $nama_klien = $_SESSION['name'];
                             $status = htmlspecialchars($row_prog['status_pekerjaan']);
                             $persen = (int) $row_prog['persentase'];
                             $file_bukti = htmlspecialchars($row_prog['file_bukti']);
+                            $nama_pelapor = htmlspecialchars($row_prog['nama_pelapor']); // Ambil nama pelapor
                             
                             // Tentukan Warna Bar berdasarkan persentase
                             $bar_color = 'bg-alkasva-blue';
@@ -201,43 +262,52 @@ $nama_klien = $_SESSION['name'];
                             elseif($persen < 30) $bar_color = 'bg-yellow-500';
                     ?>
 
-                    <div class="bg-white rounded-xl shadow-lg border border-gray-100 p-6 relative overflow-hidden mb-6 group transition hover:-translate-y-1 hover:shadow-xl">
-                        
-                        <div class="flex justify-between items-start mb-4">
-                            <div>
-                                <h3 class="text-lg font-bold text-gray-800"><?php echo $minggu; ?></h3>
-                                <p class="text-xs text-gray-500 mt-1 font-mono bg-gray-100 px-2 py-1 rounded inline-block">
-                                    <i class="fa-regular fa-calendar mr-1"></i> <?php echo $tgl_lapor; ?>
-                                </p>
-                            </div>
-                            <span class="px-3 py-1 bg-purple-50 text-purple-700 text-xs font-bold uppercase rounded-full tracking-wide border border-purple-100">
-                                Update Terbaru
-                            </span>
-                        </div>
-
-                        <div class="mb-2 flex justify-between text-sm font-semibold text-gray-600">
-                            <span>Status: <span class="text-gray-800 font-normal"><?php echo $status; ?></span></span>
-                            <span class="<?php echo ($persen == 100) ? 'text-green-600' : 'text-alkasva-blue'; ?>"><?php echo $persen; ?>% Selesai</span>
-                        </div>
-                        <div class="w-full bg-gray-200 rounded-full h-4 mb-6 overflow-hidden shadow-inner">
-                            <div class="progress-bar-fill <?php echo $bar_color; ?> h-4 rounded-full relative transition-all duration-1000 ease-out" style="width: <?php echo $persen; ?>%;">
-                                <div class="absolute inset-0 bg-white/20 animate-[shimmer_2s_infinite]"></div>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-col md:flex-row md:items-center gap-4 pt-4 border-t border-gray-100 text-sm">
-                            <div class="flex flex-col">
-                                <span class="text-gray-400 text-xs">Lokasi Proyek</span>
-                                <span class="font-bold text-gray-700 text-xs truncate max-w-[200px]"><?php echo $row_prog['alamat']; ?></span>
-                            </div>
+                        <div class="bg-white rounded-xl shadow-lg border border-gray-100 p-6 relative overflow-hidden mb-6 group transition hover:-translate-y-1 hover:shadow-xl">
                             
-                            <div class="md:ml-auto">
-                                <a href="../uploads/progress/<?php echo $file_bukti; ?>" target="_blank" class="flex items-center gap-2 px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-700 transition text-xs font-bold shadow-md hover:shadow-lg">
-                                    <i class="fa-solid fa-camera"></i> Lihat Bukti Lapangan
-                                </a>
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <h3 class="text-lg font-bold text-gray-800"><?php echo $minggu; ?></h3>
+                                    
+                                    <div class="flex flex-col gap-1 mt-1">
+                                        <p class="text-xs text-gray-500 font-mono bg-gray-100 px-2 py-1 rounded w-fit">
+                                            <i class="fa-regular fa-calendar mr-1"></i> <?php echo $tgl_lapor; ?>
+                                        </p>
+
+                                        <p class="text-xs text-alkasva-blue font-medium flex items-center mt-1">
+                                            <i class="fa-solid fa-user-pen mr-1.5 w-3 text-center"></i> 
+                                            Dilaporkan oleh: <strong><?php echo $nama_pelapor; ?></strong>
+                                        </p>
+                                    </div>
+
+                                </div>
+                                <span class="px-3 py-1 bg-purple-50 text-purple-700 text-xs font-bold uppercase rounded-full tracking-wide border border-purple-100">
+                                    Update Terbaru
+                                </span>
+                            </div>
+
+                            <div class="mb-2 flex justify-between text-sm font-semibold text-gray-600">
+                                <span>Status: <span class="text-gray-800 font-normal"><?php echo $status; ?></span></span>
+                                <span class="<?php echo ($persen == 100) ? 'text-green-600' : 'text-alkasva-blue'; ?>"><?php echo $persen; ?>% Selesai</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-4 mb-6 overflow-hidden shadow-inner">
+                                <div class="progress-bar-fill <?php echo $bar_color; ?> h-4 rounded-full relative transition-all duration-1000 ease-out" style="width: <?php echo $persen; ?>%;">
+                                    <div class="absolute inset-0 bg-white/20 animate-[shimmer_2s_infinite]"></div>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col md:flex-row md:items-center gap-4 pt-4 border-t border-gray-100 text-sm">
+                                <div class="flex flex-col">
+                                    <span class="text-gray-400 text-xs">Lokasi Proyek</span>
+                                    <span class="font-bold text-gray-700 text-xs truncate max-w-[200px]"><?php echo $row_prog['alamat']; ?></span>
+                                </div>
+                                
+                                <div class="md:ml-auto">
+                                    <a href="../uploads/progress/<?php echo $file_bukti; ?>" target="_blank" class="flex items-center gap-2 px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-700 transition text-xs font-bold shadow-md hover:shadow-lg">
+                                        <i class="fa-solid fa-camera"></i> Lihat Bukti Lapangan
+                                    </a>
+                                </div>
                             </div>
                         </div>
-                    </div>
 
                     <?php 
                         } // End While Progress
@@ -250,7 +320,10 @@ $nama_klien = $_SESSION['name'];
                             <h3 class="text-lg font-bold text-gray-800">Belum Ada Laporan</h3>
                             <p class="text-gray-600 text-sm mt-2">Tim proyek belum menginput laporan progress mingguan untuk saat ini.</p>
                         </div>
-                    <?php } ?>
+                    <?php 
+                    } 
+                    ?>
+                    
                 </div>
 
             </div>

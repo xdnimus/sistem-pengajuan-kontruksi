@@ -37,3 +37,14 @@ Issue/Bug: [Jika ada]
 Rencana Selanjutnya: [Aktivitas berikutnya]
 
 ================================================================================
+CATATAN PENGEMBANGAN
+================================================================================
+
+[26/12/2025 - 14:30]
+Status: Development
+Aktivitas: Fix notifikasi upload desain di input_data_tim.php
+Detail: Mengganti alert() dengan notifikasi yang lebih baik (toast/modal)
+Progress: 50%
+Notes: Alert masih menggunakan fungsi JavaScript bawaan, perlu diganti dengan notifikasi custom yang lebih user-friendly
+
+---

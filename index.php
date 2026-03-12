@@ -400,6 +400,16 @@ $projects = [
                     </div>
 
                     <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1">Nomor Handphone</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fa-solid fa-phone text-gray-500 text-lg"></i>
+                            </div>
+                            <input type="number" name="no_hp" required class="w-full pl-10 pr-4 py-2 border border-gray-400 rounded focus:outline-none focus:border-alkasva-blue focus:ring-1 focus:ring-alkasva-blue transition" placeholder="08123456789">
+                        </div>
+                    </div>
+
+                    <div>
                         <label class="block text-sm font-bold text-gray-700 mb-1">Password</label>
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -418,6 +428,7 @@ $projects = [
                             <input type="password" name="confirm_password" required class="w-full pl-10 pr-4 py-2 border border-gray-400 rounded focus:outline-none focus:border-alkasva-blue focus:ring-1 focus:ring-alkasva-blue transition" placeholder="******">
                         </div>
                     </div>
+                    
                     <div>
                         <label class="block text-sm font-bold text-gray-700 mb-1">Choose a Role</label>
                         <div class="relative">
@@ -439,11 +450,11 @@ $projects = [
                         </button>
                     </div>
                 </form>
-
                 <div class="mt-8 text-center text-sm font-semibold text-gray-600">
                     Sudah punya akun? 
                     <button type="button" onclick="switchMode('login')" class="text-black font-bold hover:underline cursor-pointer">Login</button>
                 </div>
+            </div>
             </div>
 
             </div>

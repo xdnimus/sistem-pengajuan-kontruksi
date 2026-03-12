@@ -3,12 +3,16 @@ session_start();
 include 'connection.php';
 
 // ==========================================================
-// PROSES REGISTER
+// PROSES REGISTER (FINAL FIX)
 // ==========================================================
 if (isset($_POST['register'])) {
     // 1. Tangkap Input & Amankan
     $nama     = mysqli_real_escape_string($conn, $_POST['username']);
     $email    = mysqli_real_escape_string($conn, $_POST['email']);
+    
+    // Pastikan menangkap no_hp, jika tidak ada set kosong
+    $no_hp    = isset($_POST['no_hp']) ? mysqli_real_escape_string($conn, $_POST['no_hp']) : '';
+    
     $password = $_POST['password'];
     $confirm  = $_POST['confirm_password'];
     $role     = mysqli_real_escape_string($conn, $_POST['role']); 
@@ -37,7 +41,8 @@ if (isset($_POST['register'])) {
             'table' => 'klien', 
             'email_col' => 'email_klien', 
             'nama_col' => 'nama_klien', 
-            'pass_col' => 'password_klien'
+            'pass_col' => 'password_klien',
+            'hp_col'   => 'no_hp' // Definisi kolom HP untuk Klien
         ]
     ];
 
@@ -57,19 +62,32 @@ if (isset($_POST['register'])) {
         exit;
     }
 
-    // 5. Enkripsi Password & Insert Data
+    // 5. Enkripsi Password
     $hashed_password = password_hash($password, PASSWORD_DEFAULT);
 
-    $insert_query = "INSERT INTO {$config['table']} ({$config['nama_col']}, {$config['email_col']}, {$config['pass_col']}) 
-                     VALUES ('$nama', '$email', '$hashed_password')";
+    // 6. LOGIKA INSERT (BAGIAN INI YANG SEBELUMNYA SALAH)
+    // Kita harus membedakan query karena tabel 'admin' & 'tim' TIDAK PUNYA kolom no_hp.
     
-    // EKSEKUSI QUERY DAN REDIRECT (Perbaikan Utama Disini)
+    if ($role == 'klien') {
+        // KHUSUS KLIEN: Masukkan No HP
+        $insert_query = "INSERT INTO {$config['table']} 
+                        ({$config['nama_col']}, {$config['email_col']}, {$config['hp_col']}, {$config['pass_col']}) 
+                        VALUES 
+                        ('$nama', '$email', '$no_hp', '$hashed_password')";
+    } else {
+        // KHUSUS ADMIN & TIM: JANGAN masukkan No HP (karena kolomnya tidak ada)
+        $insert_query = "INSERT INTO {$config['table']} 
+                        ({$config['nama_col']}, {$config['email_col']}, {$config['pass_col']}) 
+                        VALUES 
+                        ('$nama', '$email', '$hashed_password')";
+    }
+    
+    // 7. EKSEKUSI QUERY
     if (mysqli_query($conn, $insert_query)) {
-        // Jika Sukses -> Kirim status 'registered' ke index.php
         header("Location: index.php?status=registered");
         exit;
     } else {
-        // Jika Gagal -> Kirim pesan error ke index.php
+        // Tampilkan error spesifik database agar ketahuan jika ada kolom yang salah
         header("Location: index.php?error=Gagal mendaftar: " . mysqli_error($conn));
         exit;
     }

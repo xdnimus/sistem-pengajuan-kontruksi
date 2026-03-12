@@ -105,6 +105,13 @@ if (isset($_POST['login'])) {
             $_SESSION['name']    = $row[$config['name_col']];
             $_SESSION['role']    = $role;
                 
+            
+            if ($role === 'tim' || $role === 'tim_proyek') {
+                $_SESSION['id_tim'] = $row['id_tim']; 
+            } else {
+                $_SESSION['id_tim'] = null; 
+            }
+
             // Redirect ke Dashboard (Tidak perlu notif di sini karena pindah halaman)
             header("Location: " . $config['dashboard']);
             exit;

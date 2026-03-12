@@ -74,17 +74,18 @@ $nama_tim = $_SESSION['name'] ?? 'Anggota Tim';
                     </a>
                 </div>
                 
-                <div class="px-6 mt-6 mb-2">
-                    <span class="inline-block bg-purple-100 text-purple-700 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide">
-                        Panel Tim Proyek
-                    </span>
+                <div class="px-6 py-4 border-b border-gray-100 bg-gradient-to-r from-alkasva-blue/5 to-alkasva-purple/5">
+                    <h3 class="text-xs font-bold text-alkasva-blue uppercase tracking-widest mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-compass"></i> Menu Navigasi
+                    </h3>
+                    <p class="text-xs text-gray-500">Kelola proyek Anda</p>
                 </div>
 
                 <nav class="mt-2 px-4 space-y-2">
                     <a href="dashboard_tim.php" class="nav-link flex items-center px-4 py-3 rounded-xl font-medium text-gray-600 transition-colors">
                         <i class="fa-solid fa-house w-6"></i> Dashboard
                     </a>
-                    <a href="monitoring_tim.php" class="nav-link active flex items-center px-4 py-3 rounded-xl font-medium transition-colors">
+                    <a href="input_data_tim.php" class="nav-link active flex items-center px-4 py-3 rounded-xl font-medium transition-colors">
                         <i class="fa-solid fa-pen-to-square w-6"></i> Input Data
                     </a>
                     <a href="laporan_tim.php" class="nav-link flex items-center px-4 py-3 rounded-xl font-medium text-gray-600 transition-colors">

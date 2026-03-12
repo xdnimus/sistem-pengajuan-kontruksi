@@ -95,6 +95,9 @@ $result_inbox = mysqli_query($conn, $query_inbox);
                     <a href="verifikasi.php" class="nav-link flex items-center px-4 py-3 rounded-lg font-medium text-gray-600 transition-colors">
                         <i class="fa-solid fa-check-double w-6"></i> Verifikasi
                     </a>
+                    <a href="pembayaran_admin.php" class="nav-link flex items-center px-4 py-3 rounded-lg font-medium text-gray-600 transition-colors">
+                        <i class="fa-solid fa-credit-card w-6"></i> Pembayaran
+                    </a>
                     <a href="laporan.php" class="nav-link flex items-center px-4 py-3 rounded-lg font-medium text-gray-600 transition-colors">
                         <i class="fa-solid fa-file-invoice w-6"></i> Laporan
                     </a>

@@ -1,97 +1,65 @@
 <?php
-// 1. Izinkan error reporting untuk debugging (PENTING!)
+// Izinkan Error Reporting
 ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
-
-// Pastikan header JSON selalu terkirim, bahkan jika ada error
 header('Content-Type: application/json');
 
 try {
     session_start();
+    require_once dirname(__DIR__) . '/vendor/autoload.php';
+    include dirname(__DIR__) . '/connection.php';
 
-    // 2. Cek Path Autoload Composer
-    $autoloadPath = dirname(__DIR__) . '/vendor/autoload.php';
-    if (!file_exists($autoloadPath)) {
-        throw new Exception('Library Midtrans belum terinstall. Cek folder vendor.');
-    }
-    require_once $autoloadPath;
-
-    // 3. FIX: Koneksi Database (Gunakan connection.php)
-    $connectionPath = dirname(__DIR__) . '/connection.php';
-    if (!file_exists($connectionPath)) {
-        throw new Exception('File connection.php tidak ditemukan di: ' . $connectionPath);
-    }
-    include $connectionPath; // <--- SUDAH DIPERBAIKI
-
-    // 4. Konfigurasi Midtrans
-    // Pastikan Server Key ini BENAR dari dashboard Sandbox
+    // Konfigurasi Midtrans
     \Midtrans\Config::$serverKey = 'SB-Mid-server-gzMOmkD-EGd-6EVay3-gg-Ex'; 
     \Midtrans\Config::$isProduction = false;
     \Midtrans\Config::$isSanitized = true;
     \Midtrans\Config::$is3ds = true;
 
-    // 5. Terima Data JSON
     $json = file_get_contents('php://input');
     $data = json_decode($json, true);
 
-    if (!$data) {
-        throw new Exception('Data JSON kosong atau tidak valid');
-    }
+    if (!$data) throw new Exception('Data kosong');
 
-    // 6. Ambil Data Session
-    if(!isset($_SESSION['user_id'])) {
-        throw new Exception("Sesi login habis. Silakan login ulang.");
-    }
-    
-    $id_pengajuan = $data['id_pengajuan'];
+    // Ambil Data
+    $order_id = $data['order_id']; // Order ID dari database (INV-...)
     $amount = (int) $data['amount'];
     $tipe = $data['tipe'];
-    $nama_klien = $_SESSION['name'] ?? 'Klien Alkasva';
-    $email_klien = $_SESSION['email'] ?? 'test@example.com'; // Pastikan email ada
+    
+    // Validasi Cek apakah Order ID ada di database dan milik klien ini
     $id_klien = $_SESSION['user_id'];
+    $cek = mysqli_query($conn, "SELECT * FROM transaksi WHERE order_id = '$order_id' AND klien_id = '$id_klien'");
+    if(mysqli_num_rows($cek) == 0) {
+        throw new Exception("Tagihan tidak ditemukan.");
+    }
 
-    // 7. Buat Order ID Unik
-    // Format: TRX-IDPROYEK-TIMESTAMP-RANDOM
-    $order_id = "TRX-" . $id_pengajuan . "-" . time() . "-" . rand(100, 999);
-
-      // 8. Parameter Midtrans (Update: Tambahkan bank transfer jika ingin VA spesifik)
+    // Parameter Midtrans
     $params = [
         'transaction_details' => [
-            'order_id' => $order_id,
+            'order_id' => $order_id, // Gunakan Order ID yang sama!
             'gross_amount' => $amount,
         ],
         'customer_details' => [
-            'first_name' => $nama_klien,
-            'email' => $email_klien,
+            'first_name' => $_SESSION['name'],
+            'email' => 'client@example.com', // Sesuaikan
         ],
-        'enabled_payments' => ['bank_transfer', 'gopay', 'shopeepay'], // Opsional: Batasi metode
-        'item_details' => [
-            [
-                'id' => 'ITEM-' . $id_pengajuan,
-                'price' => $amount,
-                'quantity' => 1,
-                'name' => substr($tipe . " (#" . $id_pengajuan . ")", 0, 50)
-            ]
-        ]
+        'item_details' => [[
+            'id' => 'ITEM1',
+            'price' => $amount,
+            'quantity' => 1,
+            'name' => substr($tipe, 0, 50)
+        ]]
     ];
 
-    // 9. Request Token ke Midtrans
+    // Minta Token Baru
     $snapToken = \Midtrans\Snap::getSnapToken($params);
 
-    // 10. Simpan Transaksi ke Database (Tambahkan kolom nomor_va meskipun kosong di awal)
-    $query = "INSERT INTO transaksi (order_id, id_pengajuan, klien_id, gross_amount, tipe_pembayaran, status_transaksi, snap_token, nomor_va)
-          VALUES ('$order_id', '$id_pengajuan', '$id_klien', '$amount', '$tipe', 'pending', '$snapToken', '')";
-    
-    if(!mysqli_query($conn, $query)) {
-        throw new Exception("Database Error: " . mysqli_error($conn));
-    }
+    // UPDATE Tabel Transaksi (Simpan Tokennya saja)
+    $query = "UPDATE transaksi SET snap_token = '$snapToken' WHERE order_id = '$order_id'";
+    mysqli_query($conn, $query);
 
-    // 11. Kirim Response Sukses
-    echo json_encode(['token' => $snapToken, 'order_id' => $order_id]);
+    echo json_encode(['token' => $snapToken]);
 
 } catch (Exception $e) {
-    // Tangkap error apa saja dan kirim sebagai JSON
     http_response_code(500);
     echo json_encode(['error' => $e->getMessage()]);
 }

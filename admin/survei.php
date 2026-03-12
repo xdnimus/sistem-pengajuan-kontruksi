@@ -14,9 +14,10 @@ $nama_admin = $_SESSION['name'] ?? 'Admin';
 if (isset($_POST['simpan_jadwal'])) {
     $id_pengajuan = $_POST['id_pengajuan'];
     $tgl_survei   = $_POST['tgl_survei'];
+    $estimasi     = mysqli_real_escape_string($conn, $_POST['estimasi_budget']); // Ambil data estimasi
 
     // Update data
-    $query_update = "UPDATE pengajuan SET tanggal_survei = '$tgl_survei', status_pengajuan = 'Proses' WHERE id_pengajuan = '$id_pengajuan'";
+    $query_update = "UPDATE pengajuan SET tanggal_survei = '$tgl_survei', status_pengajuan = 'Proses', estimasi_budget = '$estimasi' WHERE id_pengajuan = '$id_pengajuan'";
     
     if (mysqli_query($conn, $query_update)) {
         // Set Session Sukses untuk Popup
@@ -29,10 +30,12 @@ if (isset($_POST['simpan_jadwal'])) {
 }
 
 // 3. AMBIL DATA PENGAJUAN
-$query = "SELECT p.*, k.nama_klien, k.email_klien 
+// Pastikan melakukan JOIN antara tabel 'pengajuan' (p) dan 'klien' (k)
+$query = "SELECT p.*, k.nama_klien, k.no_hp, k.email_klien, p.estimasi_budget
           FROM pengajuan p 
           JOIN klien k ON p.klien_id = k.klien_id 
-          ORDER BY p.created_at DESC";
+          ORDER BY p.tanggal_pengajuan DESC";
+
 $result = mysqli_query($conn, $query);
 ?>
 
@@ -97,14 +100,17 @@ $result = mysqli_query($conn, $query);
                 </div>
 
                 <nav class="mt-6 px-4 space-y-2">
-                    <a href="dashboard_admin.php" class="nav-link flex items-center px-4 py-3 rounded-lg font-medium text-gray-600 transition-colors">
+                    <a href="dashboard_admin.php" class="nav-link flex items-center px-4 py-3 rounded-lg font-medium transition-colors">
                         <i class="fa-solid fa-house w-6"></i> Dashboard
                     </a>
-                    <a href="survei.php" class="nav-link active flex items-center px-4 py-3 rounded-lg font-medium transition-colors">
+                    <a href="survei.php" class="nav-link flex active items-center px-4 py-3 rounded-lg font-medium text-gray-600 transition-colors">
                         <i class="fa-solid fa-calendar-check w-6"></i> Jadwal Survei
                     </a>
                     <a href="verifikasi.php" class="nav-link flex items-center px-4 py-3 rounded-lg font-medium text-gray-600 transition-colors">
                         <i class="fa-solid fa-check-double w-6"></i> Verifikasi
+                    </a>
+                    <a href="pembayaran_admin.php" class="nav-link flex items-center px-4 py-3 rounded-lg font-medium text-gray-600 transition-colors">
+                        <i class="fa-solid fa-credit-card w-6"></i> Pembayaran
                     </a>
                     <a href="laporan.php" class="nav-link flex items-center px-4 py-3 rounded-lg font-medium text-gray-600 transition-colors">
                         <i class="fa-solid fa-file-invoice w-6"></i> Laporan
@@ -212,6 +218,11 @@ $result = mysqli_query($conn, $query);
                                                     <i class="fa-solid fa-file-pdf"></i> Lokasi
                                                 </a>
                                             </div>
+
+                                            <h5 class="text-sm font-bold text-gray-700 mb-2 mt-4">Estimasi Budget</h5>
+                                            <p class="text-sm text-gray-600 leading-relaxed mb-4 bg-gray-50 p-3 rounded-lg border border-gray-100">
+                                                Rp <?php echo number_format($row['estimasi_budget'], 0, ',', '.'); ?>
+                                            </p>
                                         </div>
 
                                         <div class="bg-alkasva-light/30 p-5 rounded-xl border border-blue-100">

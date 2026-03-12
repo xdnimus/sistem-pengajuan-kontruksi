@@ -147,160 +147,182 @@ $nama_klien = $_SESSION['name'];
             <div class="p-8">
 
                 <section class="mb-10 animate-slide-in" style="animation-delay: 0.05s;">
-                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
-                        <h3 class="text-lg font-bold text-gray-800 mb-6">Status Proyek</h3>
-                        
-                        <div class="space-y-4">
-                            <div class="flex items-center justify-between p-4 bg-green-50 border border-green-200 rounded-lg">
-                                <div class="flex items-center gap-3">
-                                    <i class="fa-solid fa-circle-check text-green-600 text-xl"></i>
-                                    <div>
-                                        <p class="font-semibold text-gray-800">Survei Lokasi</p>
-                                        <p class="text-sm text-gray-600">Selesai pada 15 Nov 2025</p>
-                                    </div>
-                                </div>
-                                <span class="text-xs font-bold text-green-600 bg-green-100 px-3 py-1 rounded-full">SELESAI</span>
-                            </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+            
 
-                            <?php
-                                // 1. Ambil ID Klien dari Session
-                                $id_klien = $_SESSION['user_id'];
+                    <?php
+                    // --- 1. AMBIL DATA PROYEK & DOKUMEN (LOGIKA DIPINDAH KE ATAS) ---
+                    $id_klien = $_SESSION['user_id'];
 
-                                // 2. Cari ID Pengajuan TERBARU milik klien ini
-                                // (Kita butuh ID ini karena tabel dokumen_proyek hanya menyimpan id_pengajuan)
-                                $query_proyek = "SELECT id_pengajuan FROM pengajuan WHERE klien_id = ? ORDER BY id_pengajuan DESC LIMIT 1";
-                                $stmt_p = $conn->prepare($query_proyek);
-                                $stmt_p->bind_param("i", $id_klien);
-                                $stmt_p->execute();
-                                $res_p = $stmt_p->get_result();
-                                $row_p = $res_p->fetch_assoc();
+                    // Ambil Data Proyek Terakhir (Termasuk tanggal_survei & status_pengajuan)
+                    $query_proyek = "SELECT id_pengajuan, tanggal_survei, status_pengajuan FROM pengajuan WHERE klien_id = ? ORDER BY id_pengajuan DESC LIMIT 1";
+                    $stmt_p = $conn->prepare($query_proyek);
+                    $stmt_p->bind_param("i", $id_klien);
+                    $stmt_p->execute();
+                    $res_p = $stmt_p->get_result();
+                    $row_p = $res_p->fetch_assoc();
 
-                                // Simpan ID Pengajuan (jika ada proyek)
-                                $id_pengajuan_aktif = $row_p['id_pengajuan'] ?? null;
+                    $id_pengajuan_aktif = $row_p['id_pengajuan'] ?? null;
+                    $tgl_survei         = $row_p['tanggal_survei'] ?? null; // Bisa NULL
+                    
+                    // Cek Dokumen (Untuk status desain)
+                    $dokumen = null;
+                    if ($id_pengajuan_aktif) {
+                        $query_doc = "SELECT * FROM dokumen_proyek WHERE id_pengajuan = ? LIMIT 1";
+                        $stmt_d = $conn->prepare($query_doc);
+                        $stmt_d->bind_param("i", $id_pengajuan_aktif);
+                        $stmt_d->execute();
+                        $res_d = $stmt_d->get_result();
+                        $dokumen = $res_d->fetch_assoc();
+                    }
+                    ?>
 
-                                // 3. Cek Tabel Dokumen berdasarkan id_pengajuan saja
-                                $dokumen = null;
-                                if ($id_pengajuan_aktif) {
-                                    $query_doc = "SELECT * FROM dokumen_proyek WHERE id_pengajuan = ? LIMIT 1";
-                                    $stmt_d = $conn->prepare($query_doc);
-                                    $stmt_d->bind_param("i", $id_pengajuan_aktif);
-                                    $stmt_d->execute();
-                                    $res_d = $stmt_d->get_result();
-                                    $dokumen = $res_d->fetch_assoc();
-                                }
-
-                                // 4. Tentukan Status (Logic Tampilan)
-                                // Jika $dokumen ada isinya, berarti 'Selesai'. Jika kosong/null, berarti 'Proses'.
-                                $is_finished = ($dokumen !== null); 
-
-                                $status_desain = $is_finished ? 'selesai' : 'proses';
-                                $bg_color      = $is_finished ? 'bg-green-50' : 'bg-blue-50';
-                                $border_color  = $is_finished ? 'border-green-200' : 'border-blue-200';
-                                $icon_color    = $is_finished ? 'text-green-600' : 'text-blue-600';
-                                $icon_class    = $is_finished ? 'fa-circle-check' : 'fa-hourglass-half';
-                                $keterangan    = $is_finished ? 'Desain & RAB Selesai' : 'Sedang dalam pengerjaan';
-                                $status_badge  = $is_finished ? 'SELESAI' : 'PROSES';
-                                $status_color  = $is_finished ? 'text-green-600 bg-green-100' : 'text-blue-600 bg-blue-100';
-                                ?>
-
-                                <div class="flex items-center justify-between p-4 <?php echo $bg_color; ?> border <?php echo $border_color; ?> rounded-lg shadow-sm transition-all duration-300 hover:shadow-md">
-                                    <div class="flex items-center gap-4">
-                                        <div class="w-10 h-10 rounded-full flex items-center justify-center bg-white shadow-sm">
-                                            <i class="fa-solid <?php echo $icon_class; ?> <?php echo $icon_color; ?> text-xl"></i>
-                                        </div>
-                                        <div>
-                                            <p class="font-bold text-gray-800">Status Desain</p>
-                                            <p class="text-sm text-gray-600"><?php echo $keterangan; ?></p>
-                                        </div>
-                                    </div>
-                                    <span class="text-xs font-bold <?php echo $status_color; ?> px-3 py-1.5 rounded-full border border-opacity-20 tracking-wide">
-                                        <?php echo $status_badge; ?>
-                                    </span>
-                                </div>
-
-                                <!-- tampilan status proyek -->
-                                <?php
-                                // 1. Ambil ID Klien
-                                $id_klien = $_SESSION['user_id'];
-
-                                // 2. Query untuk mengambil Progress TERBARU
-                                // Kita gabungkan (JOIN) tabel progress_proyek dengan pengajuan
-                                // agar bisa difilter berdasarkan klien_id
-                                $query_progress = "SELECT prog.persentase, prog.status_pekerjaan 
-                                                FROM progress_proyek prog
-                                                JOIN pengajuan p ON prog.id_pengajuan = p.id_pengajuan
-                                                WHERE p.klien_id = ? 
-                                                ORDER BY prog.tanggal_laporan DESC, prog.id_progress DESC 
-                                                LIMIT 1";
-
-                                $stmt_prog = $conn->prepare($query_progress);
-                                $stmt_prog->bind_param("i", $id_klien);
-                                $stmt_prog->execute();
-                                $res_prog = $stmt_prog->get_result();
-                                $data_prog = $res_prog->fetch_assoc();
-
-                                // 3. Tentukan Variabel Tampilan Default
-                                $persen = 0;
-                                $status_teks = "Belum dimulai";
-                                $bg_class = "bg-gray-50";
-                                $border_class = "border-gray-200";
-                                $icon_color = "text-gray-400";
-                                $badge_color = "text-gray-600 bg-gray-100";
-                                $badge_label = "PENDING";
-
-                                // 4. Jika Data Ditemukan, Update Variabel
-                                if ($data_prog) {
-                                    $persen = (int) $data_prog['persentase'];
-                                    $status_teks = htmlspecialchars($data_prog['status_pekerjaan']);
-
-                                    if ($persen == 100) {
-                                        // Jika Selesai (100%)
-                                        $bg_class = "bg-green-50";
-                                        $border_class = "border-green-200";
-                                        $icon_color = "text-green-600";
-                                        $badge_color = "text-green-700 bg-green-100";
-                                        $badge_label = "SELESAI";
-                                    } elseif ($persen > 0) {
-                                        // Jika Sedang Berjalan (1% - 99%)
-                                        $bg_class = "bg-blue-50";
-                                        $border_class = "border-blue-200";
-                                        $icon_color = "text-blue-600";
-                                        $badge_color = "text-blue-700 bg-blue-100";
-                                        $badge_label = "ON PROCESS";
-                                    }
-                                }
-                                ?>
-
-                                <div class="flex items-center justify-between p-4 <?php echo $bg_class; ?> border <?php echo $border_class; ?> rounded-lg shadow-sm transition hover:shadow-md w-full">
-    
-                                <div class="flex items-center gap-4 flex-1">
-                                    <div class="w-10 h-10 rounded-full bg-white flex-shrink-0 flex items-center justify-center shadow-sm">
-                                        <i class="fa-solid fa-chart-line <?php echo $icon_color; ?> text-xl"></i>
-                                    </div>
-                                    
-                                    <div class="w-full mr-4"> <div class="flex justify-between mb-1">
-                                            <p class="font-bold text-gray-800 text-sm">Status Proyek</p>
-                                            <span class="text-xs font-bold <?php echo ($persen == 100) ? 'text-green-600' : 'text-blue-600'; ?>">
-                                                <?php echo $persen; ?>%
-                                            </span>
-                                        </div>
-                                        
-                                        <p class="text-xs text-gray-500 mb-2 truncate"><?php echo $status_teks; ?></p>
-                                        
-                                        <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
-                                            <div class="h-full rounded-full <?php echo ($persen == 100) ? 'bg-green-500' : 'bg-blue-500'; ?> transition-all duration-1000" style="width: <?php echo $persen; ?>%"></div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <span class="text-xs font-bold <?php echo $badge_color; ?> px-3 py-1 rounded-full tracking-wide flex-shrink-0">
-                                    <?php echo $badge_label; ?>
-                                </span>
-                            </div>
-
+                    <div class="space-y-4">
+                        <?php if ($id_pengajuan_aktif): ?>
+                        <div class="flex justify-between items-center px-2 mb-2">
+                            <span class="text-sm font-bold text-gray-800">ID Pengajuan:</span>
+                            <span class="font-mono font-bold text-alkasva-blue bg-blue-50 px-3 py-1 rounded text-sm">
+                                #PRJ-<?php echo str_pad($id_pengajuan_aktif, 5, "0", STR_PAD_LEFT); ?>
+                            </span>
                         </div>
+                        <?php endif; ?>
+                        <?php
+                        // Logika Tampilan Survei
+                        if ($tgl_survei) {
+                            // Jika tanggal survei ADA (Tidak Null)
+                            $survei_bg      = "bg-green-50 border-green-200";
+                            $survei_icon    = "fa-circle-check text-green-600";
+                            $survei_msg     = "Selesai pada " . date('d M Y', strtotime($tgl_survei));
+                            $survei_badge   = "SELESAI";
+                            $survei_badge_c = "text-green-600 bg-green-100";
+                        } else {
+                            // Jika tanggal survei NULL
+                            $survei_bg      = "bg-yellow-50 border-yellow-200";
+                            $survei_icon    = "fa-clock text-yellow-600";
+                            $survei_msg     = "Menunggu jadwal dari admin";
+                            $survei_badge   = "PENDING";
+                            $survei_badge_c = "text-yellow-600 bg-yellow-100";
+                        }
+                        ?>
+                        <div class="flex items-center justify-between p-4 <?php echo $survei_bg; ?> border rounded-lg transition hover:shadow-md">
+                            <div class="flex items-center gap-3">
+                                <i class="fa-solid <?php echo $survei_icon; ?> text-xl"></i>
+                                <div>
+                                    <p class="font-semibold text-gray-800">Survei Lokasi</p>
+                                    <p class="text-sm text-gray-600"><?php echo $survei_msg; ?></p>
+                                </div>
+                            </div>
+                            <span class="text-xs font-bold <?php echo $survei_badge_c; ?> px-3 py-1 rounded-full"><?php echo $survei_badge; ?></span>
+                            
+                        </div>
+
+                        <?php
+                        // Logika Tampilan Desain
+                        if ($dokumen) {
+                            // KONDISI 1: Dokumen Ada -> SELESAI
+                            $desain_bg      = "bg-green-50 border-green-200";
+                            $desain_icon    = "fa-circle-check text-green-600";
+                            $desain_msg     = "Desain & RAB Tersedia";
+                            $desain_badge   = "SELESAI";
+                            $desain_badge_c = "text-green-600 bg-green-100";
+                        } elseif ($tgl_survei && !$dokumen) {
+                            // KONDISI 2: Survei Sudah, Dokumen Belum -> PROSES
+                            $desain_bg      = "bg-blue-50 border-blue-200";
+                            $desain_icon    = "fa-pen-ruler text-blue-600";
+                            $desain_msg     = "Sedang dalam pengerjaan";
+                            $desain_badge   = "PROSES";
+                            $desain_badge_c = "text-blue-600 bg-blue-100";
+                        } else {
+                            // KONDISI 3: Survei Belum -> MENUNGGU
+                            $desain_bg      = "bg-gray-50 border-gray-200";
+                            $desain_icon    = "fa-lock text-gray-400";
+                            $desain_msg     = "Menunggu survei selesai";
+                            $desain_badge   = "TERKUNCI";
+                            $desain_badge_c = "text-gray-500 bg-gray-200";
+                        }
+                        ?>
+
+                        <div class="flex items-center justify-between p-4 <?php echo $desain_bg; ?> border rounded-lg transition hover:shadow-md">
+                            <div class="flex items-center gap-4">
+                                <div class="w-10 h-10 rounded-full flex items-center justify-center bg-white shadow-sm">
+                                    <i class="fa-solid <?php echo $desain_icon; ?> text-xl"></i>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-gray-800">Status Desain</p>
+                                    <p class="text-sm text-gray-600"><?php echo $desain_msg; ?></p>
+                                </div>
+                            </div>
+                            <span class="text-xs font-bold <?php echo $desain_badge_c; ?> px-3 py-1.5 rounded-full border border-opacity-20 tracking-wide">
+                                <?php echo $desain_badge; ?>
+                            </span>
+                        </div>
+
+                        <?php
+                        // Query Progress (Tetap sama seperti sebelumnya)
+                        $query_progress = "SELECT prog.persentase, prog.status_pekerjaan 
+                                            FROM progress_proyek prog
+                                            JOIN pengajuan p ON prog.id_pengajuan = p.id_pengajuan
+                                            WHERE p.klien_id = ? 
+                                            ORDER BY prog.id_progress DESC 
+                                            LIMIT 1";
+
+                            $stmt_prog = $conn->prepare($query_progress);
+                            $stmt_prog->bind_param("i", $id_klien);
+                            $stmt_prog->execute();
+                            $res_prog = $stmt_prog->get_result();
+                            $data_prog = $res_prog->fetch_assoc();
+
+                        $persen = 0;
+                        $status_teks = "Belum dimulai";
+                        $bg_class = "bg-gray-50 border-gray-200";
+                        $icon_color = "text-gray-400";
+                        $badge_color = "text-gray-600 bg-gray-100";
+                        $badge_label = "PENDING";
+
+                        if ($data_prog) {
+                            $persen = (int) $data_prog['persentase'];
+                            $status_teks = htmlspecialchars($data_prog['status_pekerjaan']);
+                            
+                            if ($persen == 100) {
+                                $bg_class = "bg-green-50 border-green-200";
+                                $icon_color = "text-green-600";
+                                $badge_color = "text-green-700 bg-green-100";
+                                $badge_label = "SELESAI";
+                            } elseif ($persen > 0) {
+                                $bg_class = "bg-blue-50 border-blue-200";
+                                $icon_color = "text-blue-600";
+                                $badge_color = "text-blue-700 bg-blue-100";
+                                $badge_label = "ON PROCESS";
+                            }
+                        }
+                        ?>
+
+                        <div class="flex items-center justify-between p-4 <?php echo $bg_class; ?> border rounded-lg shadow-sm transition hover:shadow-md w-full">
+                            <div class="flex items-center gap-4 flex-1">
+                                <div class="w-10 h-10 rounded-full bg-white flex-shrink-0 flex items-center justify-center shadow-sm">
+                                    <i class="fa-solid fa-chart-line <?php echo $icon_color; ?> text-xl"></i>
+                                </div>
+                                <div class="w-full mr-4"> 
+                                    <div class="flex justify-between mb-1">
+                                        <p class="font-bold text-gray-800 text-sm">Status Konstruksi</p>
+                                        <span class="text-xs font-bold <?php echo ($persen == 100) ? 'text-green-600' : 'text-blue-600'; ?>">
+                                            <?php echo $persen; ?>%
+                                        </span>
+                                    </div>
+                                    <p class="text-xs text-gray-500 mb-2 truncate"><?php echo $status_teks; ?></p>
+                                    <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                                        <div class="h-full rounded-full <?php echo ($persen == 100) ? 'bg-green-500' : 'bg-blue-500'; ?> transition-all duration-1000" style="width: <?php echo $persen; ?>%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="text-xs font-bold <?php echo $badge_color; ?> px-3 py-1 rounded-full tracking-wide flex-shrink-0">
+                                <?php echo $badge_label; ?>
+                            </span>
+                        </div>
+
                     </div>
-                </section>
+                </div>
+            </section>
             <div class="animate-slide-in" style="animation-delay: 0.1s;">
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
                 <h3 class="text-lg font-bold text-gray-800 mb-6">Laporan Progress Mingguan</h3>
