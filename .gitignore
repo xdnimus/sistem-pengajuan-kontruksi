@@ -1,5 +1,17 @@
+# Folder Dependensi
 /vendor
+.venv/
+
+# Folder Upload (Agar file gambar/dokumen klien tidak memenuhi GitHub)
 /uploads
 klien/uploads
+
+# File Rahasia & Database Lokal
 .env
+*.db
+db.db
+
+# File Sistem Operasi & Cache
 .DS_Store
+__pycache__/
+*.pyc
