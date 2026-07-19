@@ -95,13 +95,16 @@ $result_inbox = mysqli_query($conn, $query_inbox);
 
     <div class="flex h-screen overflow-hidden">
         
-        <aside class="w-64 bg-white shadow-xl z-20 hidden md:flex flex-col justify-between">
+        <aside id="sidebar" class="w-64 bg-white shadow-xl z-40 hidden md:flex flex-col justify-between absolute md:relative h-full">
             <div>
-                <div class="h-20 flex items-center justify-center border-b border-gray-100">
+                <div class="h-20 flex items-center justify-between px-6 border-b border-gray-100">
                     <a href="dashboard_admin.php" class="flex items-center gap-2 text-2xl font-bold text-alkasva-blue">
                         <img src="../img/logo.png" alt="Logo" class="h-8 w-auto"> 
-                        <span>Admin Panel</span>
+                        <span class="text-sm md:text-xl whitespace-nowrap">Admin Panel</span>
                     </a>
+                    <button onclick="toggleSidebar()" class="md:hidden text-gray-400 hover:text-red-500 transition text-2xl">
+                        <i class="fa-solid fa-times"></i>
+                    </button>
                 </div>
 
                 <nav class="mt-6 px-4 space-y-2">
@@ -131,12 +134,11 @@ $result_inbox = mysqli_query($conn, $query_inbox);
         </aside>
 
         <main class="flex-1 overflow-y-auto relative">
-            
-<main class="flex-1 overflow-y-auto relative">
     <header class="bg-white shadow-sm sticky top-0 z-10 px-8 py-4 flex justify-between items-center">
-        <div>
-            <h2 class="text-xl font-bold text-gray-800">Laporan Keuangan & Proyek</h2>
-            <p class="text-sm text-gray-500">Rekapitulasi aktivitas bisnis CV. Alkasva</p>
+        <button onclick="toggleSidebar()" class="md:hidden text-alkasva-blue text-2xl"><i class="fa-solid fa-bars"></i></button>
+        <div class="absolute left-1/2 transform -translate-x-1/2 md:relative md:left-0 md:transform-none pointer-events-none md:pointer-events-auto">
+            <h2 class="text-lg md:text-xl font-bold text-gray-800 pointer-events-auto whitespace-nowrap">Laporan Keuangan <span class="hidden md:inline">& Proyek</span> </h2>
+            <p class="text-sm text-gray-500 hidden md:block pointer-events-auto">Rekapitulasi aktivitas bisnis CV. Alkasva</p>
         </div>
         <div class="flex items-center gap-4">
         <div class="text-right hidden md:block">
@@ -205,8 +207,8 @@ $result_inbox = mysqli_query($conn, $query_inbox);
 
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
             <div class="px-8 py-6 border-b border-gray-50 flex justify-between items-center">
-                <h3 class="font-black text-gray-800 text-lg uppercase tracking-tight">Rincian Transaksi Masuk</h3>
-                <span class="text-xs text-gray-400 font-medium">Data diperbarui pada: <?php echo date('d M Y, H:i'); ?></span>
+                <h3 class="font-black text-gray-800 text-lg text-sm whitespace-nowrap text-sm md:text-xl">Rincian Transaksi </h3>
+                <span class="text-xs text-gray-400 font-medium whitespace-nowrap"><?php echo date('d M Y, H:i'); ?></span>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-left">
@@ -276,11 +278,11 @@ $result_inbox = mysqli_query($conn, $query_inbox);
 </tbody>
             </div>
         </div>
-        <div class="flex items-center gap-3">
-               <a href="cetak_laporan_admin.php" target="_blank" class="flex items-center gap-2 bg-alkasva-blue text-white px-4 py-2 rounded-lg hover:bg-blue-900 transition shadow-md font-medium text-sm cursor-pointer">
+        <div class="flex justify-center md:justify-start mt-6 w-full ">
+            <a href="cetak_laporan_admin.php" target="_blank" class="flex items-center justify-center gap-2 bg-alkasva-blue text-white px-6 py-3 md:-ml-8 rounded-lg hover:bg-blue-900 transition shadow-md font-medium text-sm cursor-pointer w-full md:w-auto">
                 <i class="fa-solid fa-file-pdf"></i> Cetak Laporan
-                </a>
-           </div>
+            </a>
+        </div>
     </div>
 </main>
 
@@ -294,6 +296,17 @@ $result_inbox = mysqli_query($conn, $query_inbox);
     }
 </style>
 
- 
+<script>
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        if (sidebar.classList.contains('hidden')) {
+            sidebar.classList.remove('hidden');
+            sidebar.classList.add('flex');
+        } else {
+            sidebar.classList.add('hidden');
+            sidebar.classList.remove('flex');
+        }
+    }
+</script>
 </body>
 </html>

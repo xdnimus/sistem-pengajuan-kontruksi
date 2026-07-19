@@ -137,13 +137,16 @@ if (isset($_POST['kirim_pengajuan'])) {
 
     <div class="flex h-screen overflow-hidden">
         
-        <aside class="w-64 bg-white shadow-xl z-20 hidden md:flex flex-col justify-between">
+        <aside id="sidebar" class="w-64 bg-white shadow-xl z-40 hidden md:flex flex-col justify-between absolute md:relative h-full">
             <div>
-                <div class="h-20 flex items-center justify-center border-b border-gray-100">
+                <div class="h-20 flex items-center justify-between px-6 border-b border-gray-100">
                     <a href="#" class="text-3xl font-bold text-alkasva-blue flex items-center gap-2 cursor-default">
                         <img src="../img/logo.png" alt="Logo" class="h-10 w-auto">
-                        <span class="text-lg hidden md:block">Alkasva</span>
+                        <span class="text-lg font-bold text-alkasva-blue">Alkasva</span>
                     </a>
+                    <button onclick="toggleSidebar()" class="md:hidden text-gray-400 hover:text-red-500 transition text-2xl">
+                        <i class="fa-solid fa-times"></i>
+                    </button>
                 </div>
                 <nav class="mt-6 px-4 space-y-2">
                     <a href="dashboard_klien.php" class="nav-link flex items-center px-4 py-3 rounded-lg font-medium text-gray-600 hover:bg-gray-100 transition-colors">
@@ -170,10 +173,10 @@ if (isset($_POST['kirim_pengajuan'])) {
         <main class="flex-1 overflow-y-auto relative">
             
             <header class="bg-white shadow-sm sticky top-0 z-10 px-8 py-4 flex justify-between items-center">
-                <button class="md:hidden text-alkasva-blue text-2xl"><i class="fa-solid fa-bars"></i></button>
-                <div>
-                    <h2 class="text-xl font-bold text-gray-800">Form Pengajuan Proyek</h2>
-                    <p class="text-sm text-gray-500">Isi detail kebutuhan proyek Anda</p>
+                <button onclick="toggleSidebar()" class="md:hidden text-alkasva-blue text-2xl"><i class="fa-solid fa-bars"></i></button>
+                <div class="absolute left-1/2 transform -translate-x-1/2 md:relative md:left-0 md:transform-none pointer-events-none md:pointer-events-auto">
+                    <h2 class="text-lg md:text-xl font-bold text-gray-800 pointer-events-auto whitespace-nowrap">Pengajuan Proyek</h2>
+                    <p class="hidden md:block text-sm text-gray-500">Isi detail kebutuhan proyek Anda</p>
                 </div>
                 <div class="flex items-center gap-4">
                     <div class="text-right hidden md:block">
@@ -210,8 +213,8 @@ if (isset($_POST['kirim_pengajuan'])) {
                         
                         <div>
                             <div class="flex justify-between items-end mb-2">
-                                <label class="block text-gray-700 font-bold ml-1">Alamat Lengkap Proyek</label>
-                                <a href="http://maps.google.com" target="_blank" class="text-xs text-alkasva-blue font-semibold hover:underline bg-blue-50 px-2 py-1 rounded">
+                                <label class="block text-gray-700 font-bold ml-1 text-sm md:text-base">Alamat Lengkap Proyek</label>
+                                <a href="http://maps.google.com" target="_blank" class="text-xs text-sm md:text-base text-alkasva-blue font-semibold hover:underline bg-blue-50 px-2 py-1 rounded">
                                     <i class="fa-solid fa-map-location-dot"></i> Buka Maps
                                 </a>
                             </div>
@@ -220,8 +223,8 @@ if (isset($_POST['kirim_pengajuan'])) {
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
-                                <label class="block text-gray-700 font-bold mb-2 ml-1">Kategori Proyek</label>
-                                <div class="relative">
+                                <label class="block text-gray-700 text-sm md:text-base font-bold mb-2 ml-1">Kategori Proyek</label>
+                                <div class="relative ">
                                     <select name="kategori" required class="custom-input appearance-none cursor-pointer">
                                         <option value="" disabled selected>Pilih Kategori...</option>
                                         <optgroup label="Hunian">
@@ -237,13 +240,13 @@ if (isset($_POST['kirim_pengajuan'])) {
                                         <option value="Desain Interior">Desain Interior</option>
                                         <option value="Lainnya">Lainnya</option>
                                     </select>
-                                    <div class="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none text-gray-500">
+                                    <div class="text-sm md:text-base absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none text-gray-500">
                                         <i class="fa-solid fa-chevron-down text-xs"></i>
                                     </div>
                                 </div>
                             </div>
                             <div>
-                                <label class="block text-gray-700 font-bold mb-2 ml-1">Tanggal Pengajuan</label>
+                                <label class="block text-gray-700 text-sm md:text-base font-bold mb-2 ml-1">Tanggal Pengajuan</label>
                                 <input type="date" name="tanggal" required class="custom-input" value="<?php echo date('Y-m-d'); ?>">
                             </div>
                         </div>
@@ -298,7 +301,7 @@ if (isset($_POST['kirim_pengajuan'])) {
                         </div>
 
                         <div class="flex justify-end pt-4 border-t border-gray-100">
-                            <button type="submit" name="kirim_pengajuan" class="bg-alkasva-blue text-white font-bold py-3 px-12 rounded-lg shadow-lg hover:bg-blue-900 transition transform hover:-translate-y-1">
+                            <button type="submit" name="kirim_pengajuan" class="bg-alkasva-blue text-white mx-auto font-bold py-3 px-12 rounded-lg shadow-lg hover:bg-blue-900 transition transform hover:-translate-y-1">
                                 <i class="fa-solid fa-paper-plane mr-2"></i> Kirim Pengajuan
                             </button>
                         </div>
@@ -355,6 +358,17 @@ if (isset($_POST['kirim_pengajuan'])) {
         function copyCode(element) {
             navigator.clipboard.writeText(element.innerText);
             alert("Kode berhasil disalin!");
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            if (sidebar.classList.contains('hidden')) {
+                sidebar.classList.remove('hidden');
+                sidebar.classList.add('flex');
+            } else {
+                sidebar.classList.add('hidden');
+                sidebar.classList.remove('flex');
+            }
         }
     </script>
 

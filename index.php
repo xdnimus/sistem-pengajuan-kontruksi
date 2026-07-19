@@ -100,11 +100,11 @@ $projects = [
 </head>
 <body class="font-sans text-gray-800 antialiased">
 
-    <nav class="fixed w-full z-50 top-0 bg-gradient-to-r from-alkasva-blue via-alkasva-purple to-alkasva-teal shadow-lg py-4">
+    <nav class="fixed w-full z-50 top-0 bg-gradient-to-r from-alkasva-blue via-alkasva-purple to-alkasva-teal shadow-lg py-4 md:-mb-5">
         <div class="container mx-auto px-6 flex justify-between items-center">
             <a href="#" class="text-3xl font-bold text-white flex items-center gap-2 cursor-default">
             <img src="img/logo.png" alt="Alkasva Logo" class="h-10 w-auto brightness-0 invert">
-            <span class="text-lg hidden md:block">Alkasva</span>
+            <span class="text-lg">Alkasva</span>
             </a>
 
             <div class="hidden md:flex space-x-8 text-sm font-medium text-white">
@@ -122,42 +122,42 @@ $projects = [
         </div>
     </nav>
 
-    <section id="home" class="pt-40 pb-20 text-center px-4 bg-gradient-to-b from-alkasva-blue/10 via-alkasva-purple/5 to-white">
+    <section id="home" class="pt-40 md:pt-28 pb-5 text-center px-4 bg-gradient-to-b from-alkasva-blue/10 via-alkasva-purple/5 to-white">
         <div class="container mx-auto max-w-4xl">
-            <h1 class="text-4xl md:text-5xl font-bold text-alkasva-blue mb-10 leading-tight">
+            <h1 class="text-4xl md:text-5xl font-bold text-alkasva-blue mb-10 leading-tight md:mt-4">
                 Building Better Through<br>
                 <span class="bg-gradient-to-r from-alkasva-purple to-alkasva-teal bg-clip-text text-transparent">Smart Management.</span>
             </h1>
 
-            <form action="index.php" method="GET" class="bg-gradient-to-r from-alkasva-purple to-alkasva-teal p-6 rounded-xl inline-block w-full max-w-2xl shadow-xl mx-auto transform transition hover:scale-[1.02]">
+            <form action="index.php" method="GET" class="bg-gradient-to-r from-alkasva-purple to-alkasva-teal p-4 sm:p-6 rounded-xl inline-block w-full max-w-2xl shadow-xl mx-auto transform transition hover:scale-[1.02]">
                 <label class="block text-left text-sm font-bold text-white mb-2 ml-1">
                     <i class="fa-solid fa-location-dot mr-1"></i> Lacak Proyek Anda
                 </label>
-                <div class="flex gap-2">
+                <div class="flex flex-col sm:flex-row gap-3 sm:gap-2">
                     <input type="text" 
                            name="track_code"
-                           placeholder="Masukkan Kode (Contoh: #PRJ-00001)" 
+                           placeholder="#PRJ-00001" 
                            required
                            class="flex-1 px-4 py-3 outline-none text-gray-700 bg-white rounded-lg shadow-inner font-mono font-semibold uppercase focus:ring-2 focus:ring-alkasva-amber"
                     >
-                    <button type="submit" class="px-6 py-3 bg-alkasva-blue text-white font-bold rounded-lg hover:bg-blue-900 transition shadow-lg flex items-center gap-2">
+                    <button type="submit" class="w-full sm:w-auto px-6 py-3 bg-alkasva-blue text-white font-bold rounded-lg hover:bg-blue-900 transition shadow-lg flex items-center justify-center gap-2">
                          Lacak <i class="fa-solid fa-magnifying-glass"></i>
                     </button>
                 </div>
             </form>
 
-            <p class="mt-8 text-sm font-bold text-alkasva-blue tracking-wide uppercase">
+            <p class="mt-10  text-sm font-bold text-alkasva-blue tracking-wide uppercase">
                 Transparansi Proyek dalam Satu Platform Terintegrasi.
             </p>
         </div>
     </section>
 
-    <section id="projects" class="py-10 px-4 bg-gradient-to-b from-white to-alkasva-purple/5">
+    <section id="projects" class="pt-2 pb-10 px-4 bg-gradient-to-b from-white to-alkasva-purple/5 ">
     <div class="container mx-auto">
         
         <div class="relative flex items-center justify-center w-full max-w-7xl mx-auto px-4 md:px-12">
             
-            <button id="prevBtn" class="hidden md:flex absolute left-0 z-20 w-10 h-10 md:w-12 md:h-12 border-2 border-alkasva-purple rounded-full items-center justify-center bg-white text-alkasva-purple hover:bg-alkasva-purple hover:text-white transition shadow-lg opacity-50 cursor-not-allowed" onclick="moveSlider(-1)" disabled>
+            <button id="prevBtn" class="flex absolute left-0 z-20 w-10 h-10 md:w-12 md:h-12 border-2 border-alkasva-purple rounded-full items-center justify-center bg-white text-alkasva-purple hover:bg-alkasva-purple hover:text-white transition shadow-lg opacity-50 cursor-not-allowed" onclick="moveSlider(-1)" disabled>
                 <i class="fa-solid fa-chevron-left"></i>
             </button>
 
@@ -186,7 +186,7 @@ $projects = [
                 </div>
             </div>
 
-            <button id="nextBtn" class="hidden md:flex absolute right-0 z-20 w-10 h-10 md:w-12 md:h-12 border-2 border-alkasva-purple rounded-full items-center justify-center bg-white text-alkasva-purple hover:bg-alkasva-purple hover:text-white transition shadow-lg" onclick="moveSlider(1)">
+            <button id="nextBtn" class="flex absolute right-0 z-20 w-10 h-10 md:w-12 md:h-12 border-2 border-alkasva-purple rounded-full items-center justify-center bg-white text-alkasva-purple hover:bg-alkasva-purple hover:text-white transition shadow-lg" onclick="moveSlider(1)">
                 <i class="fa-solid fa-chevron-right"></i>
             </button>
 
@@ -198,11 +198,13 @@ $projects = [
 <script>
     let currentIndex = 0;
     const totalProjects = <?= count($projects); ?>; 
-    const itemsPerView = 3; 
     
-    // Perbaikan logika Max Index
-    // Jika total 5, view 3. Maka posisi index yang valid: 0 (item 1-3), 1 (item 2-4), 2 (item 3-5).
-    const maxIndex = totalProjects - itemsPerView;
+    function getItemsPerView() {
+        return window.innerWidth >= 768 ? 3 : 1;
+    }
+    
+    let itemsPerView = getItemsPerView();
+    let maxIndex = totalProjects - itemsPerView;
 
     const track = document.getElementById('sliderTrack');
     const prevBtn = document.getElementById('prevBtn');
@@ -223,8 +225,6 @@ $projects = [
     }
 
     function updateSliderPosition() {
-        // Karena kita menggunakan w-1/3 (33.3333%), maka gesernya juga per 33.3333%
-        // Perhitungannya: (100% / 3) * currentIndex
         const percentage = (100 / itemsPerView) * currentIndex;
         track.style.transform = `translateX(-${percentage}%)`;
     }
@@ -249,11 +249,28 @@ $projects = [
         }
     }
 
+    // Tangani saat ukuran layar berubah (rotasi HP atau resize browser)
+    window.addEventListener('resize', () => {
+        const newItemsPerView = getItemsPerView();
+        if (newItemsPerView !== itemsPerView) {
+            itemsPerView = newItemsPerView;
+            maxIndex = totalProjects - itemsPerView;
+            
+            // Sesuaikan currentIndex agar tidak melebihi maxIndex baru
+            if (currentIndex > maxIndex) {
+                currentIndex = maxIndex;
+            }
+            
+            updateSliderPosition();
+            updateButtonState();
+        }
+    });
+
     // Jalankan saat load
     updateButtonState();
 </script>
 
-    <section id="" class="bg-gradient-to-r from-alkasva-teal to-alkasva-purple py-6 mt-10">
+    <section id="" class="bg-gradient-to-r from-alkasva-teal to-alkasva-purple py-6 md:py-8">
         <div class="container mx-auto px-4 flex flex-wrap justify-center gap-6 md:gap-12 text-sm font-medium text-white">
             <div class="flex items-center gap-2 hover:text-alkasva-blue transition">
                 <i class="fa-solid fa-phone"></i> +62 (711) 346-3245
@@ -262,7 +279,7 @@ $projects = [
                 <i class="fa-solid fa-envelope"></i> support@alkasva.com
             </div>
             <div class="flex items-center gap-2 hover:text-alkasva-blue transition">
-                <i class="fa-brands fa-instagram"></i> @alkasva_
+                <i class="fa-brands fa-instagram"></i> alkasva_
             </div>
         </div>
     </section>
@@ -272,22 +289,18 @@ $projects = [
             <div class="grid grid-cols-1 md:grid-cols-12 gap-10 items-center">
                 
                 <div class="md:col-span-5 flex flex-col items-center">
-                    <div class="text-9xl text-alkasva-blue mb-6 leading-none">
-                        <img src="img/logo.png" alt="Alkasva Logo" class="h-32 w-auto drop-shadow-lg">
-                    </div>
-                    
                     <div class="w-full max-w-sm">
-                        <div class="font-bold text-alkasva-blue mb-2 flex items-center justify-left gap-2">
-                            <i class="fa-solid fa-location-dot"></i> Location
+                        <div class="font-bold text-alkasva-blue text-xl mb-4 flex items-center justify-left gap-2">
+                            <i class="fa-solid fa-location-dot "></i> Location
                         </div>
                         <div class="w-full bg-gradient-to-br from-alkasva-teal/20 to-alkasva-purple/20 rounded-lg overflow-hidden shadow-lg border-2 border-alkasva-teal/30">
                            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d483.88739813113824!2d104.74173007290464!3d-2.950026726308142!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e3b742e26585001%3A0x760adbbec28b8345!2sJl.%20H.%20Sanusi%2C%20Kota%20Palembang%2C%20Sumatera%20Selatan!5e0!3m2!1sid!2sid!4v1766078536444!5m2!1sid!2sid" width="100%" height="300" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
                         </div>
                     </div>
-                </div>
+                    </div>
 
                 <div class="md:col-span-7">
-                    <h2 class="text-4xl font-bold bg-gradient-to-r from-alkasva-blue to-alkasva-purple bg-clip-text text-transparent mb-6">About Us</h2>
+                    <h2 class="text-4xl font-bold bg-gradient-to-r from-alkasva-blue to-alkasva-purple bg-clip-text text-transparent md:text-left text-center mb-4 ">About Us</h2>
                     <p class="text-gray-700 leading-relaxed text-justify">
                         CV. Alkasva adalah perusahaan yang bergerak di bidang perencanaan arsitektur, 
                         desain interior, dan pengawasan konstruksi di Kota Palembang. Perusahaan ini 

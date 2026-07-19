@@ -89,13 +89,16 @@ $nama_klien = $_SESSION['name'];
 
     <div class="flex h-screen overflow-hidden">
         
-        <aside class="w-64 bg-white shadow-xl z-20 hidden md:flex flex-col justify-between">
+        <aside id="sidebar" class="w-64 bg-white shadow-xl z-40 hidden md:flex flex-col justify-between absolute md:relative h-full">
             <div>
-                <div class="h-20 flex items-center justify-center border-b border-gray-100">
+                <div class="h-20 flex items-center justify-between px-6 border-b border-gray-100">
                     <a href="#" class="text-3xl font-bold text-alkasva-blue flex items-center gap-2 cursor-default">
-                    <img src="../img/logo.png" alt="Alkasva Logo" class="h-10 w-auto">
-                    <span class="text-lg hidden md:block">Alkasva</span>
+                        <img src="../img/logo.png" alt="Alkasva Logo" class="h-10 w-auto">
+                        <span class="text-lg font-bold text-alkasva-blue">Alkasva</span>
                     </a>
+                    <button onclick="toggleSidebar()" class="md:hidden text-gray-400 hover:text-red-500 transition text-2xl">
+                        <i class="fa-solid fa-times"></i>
+                    </button>
                 </div>
 
                 <nav class="mt-6 px-4 space-y-2">
@@ -124,13 +127,13 @@ $nama_klien = $_SESSION['name'];
         <main class="flex-1 overflow-y-auto relative">
             
             <header class="bg-white shadow-sm sticky top-0 z-10 px-8 py-4 flex justify-between items-center">
-                <button class="md:hidden text-alkasva-blue text-2xl">
+                <button onclick="toggleSidebar()" class="md:hidden text-alkasva-blue text-2xl">
                     <i class="fa-solid fa-bars"></i>
                 </button>
 
                 <div>
-                    <h2 class="text-xl font-bold text-gray-800">Dashboard Overview</h2>
-                    <p class="text-sm text-gray-500">Welcome to the klien Dashboard, <?php echo htmlspecialchars($nama_klien); ?>!</p>
+                    <h2 class="text-xl font-bold text-gray-800 md:-ml-15">Dashboard</h2>
+                    <p class="hidden md:block text-sm text-gray-500">Welcome to the klien Dashboard, <?php echo htmlspecialchars($nama_klien); ?>!</p>
                 </div>
 
                 <div class="flex items-center gap-4">
@@ -204,16 +207,19 @@ $nama_klien = $_SESSION['name'];
                             $survei_badge_c = "text-yellow-600 bg-yellow-100";
                         }
                         ?>
-                        <div class="flex items-center justify-between p-4 <?php echo $survei_bg; ?> border rounded-lg transition hover:shadow-md">
-                            <div class="flex items-center gap-3">
-                                <i class="fa-solid <?php echo $survei_icon; ?> text-xl"></i>
+                        <div class="flex items-center justify-between p-4 <?php echo $survei_bg; ?> border rounded-xl shadow-sm transition hover:shadow-md w-full">
+                            <div class="flex items-center gap-4">
+                                <div class="w-10 h-10 rounded-full bg-white flex-shrink-0 flex items-center justify-center shadow-sm">
+                                    <i class="fa-solid <?php echo $survei_icon; ?> text-xl"></i>
+                                </div>
                                 <div>
-                                    <p class="font-semibold text-gray-800">Survei Lokasi</p>
-                                    <p class="text-sm text-gray-600"><?php echo $survei_msg; ?></p>
+                                    <p class="font-bold text-gray-800 text-sm">Survei Lokasi</p>
+                                    <p class="text-xs text-gray-500 hidden md:block"><?php echo $survei_msg; ?></p>
                                 </div>
                             </div>
-                            <span class="text-xs font-bold <?php echo $survei_badge_c; ?> px-3 py-1 rounded-full"><?php echo $survei_badge; ?></span>
-                            
+                            <span class="text-[10px] md:text-xs font-bold <?php echo $survei_badge_c; ?> px-2 md:px-3 py-1 rounded-full tracking-wide whitespace-nowrap flex-shrink-0">
+                                <?php echo $survei_badge; ?>
+                            </span>
                         </div>
 
                         <?php
@@ -242,17 +248,17 @@ $nama_klien = $_SESSION['name'];
                         }
                         ?>
 
-                        <div class="flex items-center justify-between p-4 <?php echo $desain_bg; ?> border rounded-lg transition hover:shadow-md">
+                        <div class="flex items-center justify-between p-4 <?php echo $desain_bg; ?> border rounded-xl shadow-sm transition hover:shadow-md w-full">
                             <div class="flex items-center gap-4">
-                                <div class="w-10 h-10 rounded-full flex items-center justify-center bg-white shadow-sm">
+                                <div class="w-10 h-10 rounded-full bg-white flex-shrink-0 flex items-center justify-center shadow-sm">
                                     <i class="fa-solid <?php echo $desain_icon; ?> text-xl"></i>
                                 </div>
                                 <div>
-                                    <p class="font-bold text-gray-800">Status Desain</p>
-                                    <p class="text-sm text-gray-600"><?php echo $desain_msg; ?></p>
+                                    <p class="font-bold text-gray-800 text-sm">Status Desain</p>
+                                    <p class="text-xs text-gray-500 hidden md:block"><?php echo $desain_msg; ?></p>
                                 </div>
                             </div>
-                            <span class="text-xs font-bold <?php echo $desain_badge_c; ?> px-3 py-1.5 rounded-full border border-opacity-20 tracking-wide">
+                            <span class="text-[10px] md:text-xs font-bold <?php echo $desain_badge_c; ?> px-2 md:px-3 py-1 rounded-full tracking-wide whitespace-nowrap flex-shrink-0">
                                 <?php echo $desain_badge; ?>
                             </span>
                         </div>
@@ -297,27 +303,27 @@ $nama_klien = $_SESSION['name'];
                         }
                         ?>
 
-                        <div class="flex items-center justify-between p-4 <?php echo $bg_class; ?> border rounded-lg shadow-sm transition hover:shadow-md w-full">
+                        <div class="flex items-center justify-between p-4 <?php echo $bg_class; ?> border rounded-xl shadow-sm transition hover:shadow-md w-full">
                             <div class="flex items-center gap-4 flex-1">
                                 <div class="w-10 h-10 rounded-full bg-white flex-shrink-0 flex items-center justify-center shadow-sm">
                                     <i class="fa-solid fa-chart-line <?php echo $icon_color; ?> text-xl"></i>
                                 </div>
                                 <div class="w-full mr-4"> 
+                                    <p class="font-bold text-gray-800 text-sm">Status Konstruksi</p>
                                     <div class="flex justify-between mb-1">
-                                        <p class="font-bold text-gray-800 text-sm">Status Konstruksi</p>
                                         <span class="text-xs font-bold <?php echo ($persen == 100) ? 'text-green-600' : 'text-blue-600'; ?>">
                                             <?php echo $persen; ?>%
                                         </span>
                                     </div>
-                                    <p class="text-xs text-gray-500 mb-2 truncate"><?php echo $status_teks; ?></p>
+                                    <p class="text-xs text-gray-500 mb-2 hidden md:block truncate"><?php echo $status_teks; ?></p>
                                     <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
                                         <div class="h-full rounded-full <?php echo ($persen == 100) ? 'bg-green-500' : 'bg-blue-500'; ?> transition-all duration-1000" style="width: <?php echo $persen; ?>%"></div>
                                     </div>
                                 </div>
+                                <span class="text-[10px] md:text-xs font-bold <?php echo $badge_color; ?> px-2 md:px-3 py-1 rounded-full tracking-wide whitespace-nowrap flex-shrink-0">
+                                    <?php echo $badge_label; ?>
+                                </span>
                             </div>
-                            <span class="text-xs font-bold <?php echo $badge_color; ?> px-3 py-1 rounded-full tracking-wide flex-shrink-0">
-                                <?php echo $badge_label; ?>
-                            </span>
                         </div>
 
                     </div>
@@ -424,6 +430,17 @@ $nama_klien = $_SESSION['name'];
                 }, 100);
             });
         });
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            if (sidebar.classList.contains('hidden')) {
+                sidebar.classList.remove('hidden');
+                sidebar.classList.add('flex');
+            } else {
+                sidebar.classList.add('hidden');
+                sidebar.classList.remove('flex');
+            }
+        }
     </script>
 
     <!-- Floating Chat Button -->
@@ -442,7 +459,7 @@ $nama_klien = $_SESSION['name'];
         </span>
     </a>
 
-    <div id="chatBox" class="fixed bottom-24 right-8 z-50 hidden w-96 bg-white rounded-2xl shadow-2xl border border-gray-200 flex flex-col" style="height: 500px;">
+    <div id="chatBox" class="fixed bottom-24 right-4 md:right-8 z-50 hidden w-80 md:w-96 bg-white rounded-2xl shadow-2xl border border-gray-200 flex flex-col" style="height: 400px; max-height: 70vh;">
         <div class="bg-gradient-to-r from-alkasva-blue to-purple-600 text-white p-4 rounded-t-2xl flex justify-between items-center shadow-md">
             <h3 class="font-bold text-lg flex items-center gap-2"><i class="fa-solid fa-headset"></i> Admin Support</h3>
             <button onclick="closeChatBox()" class="text-white hover:text-gray-200 transition">

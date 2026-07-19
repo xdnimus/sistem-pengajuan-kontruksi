@@ -76,13 +76,16 @@ $result_inbox = mysqli_query($conn, $query_inbox);
 
     <div class="flex h-screen overflow-hidden">
         
-        <aside class="w-64 bg-white shadow-xl z-20 hidden md:flex flex-col justify-between">
+        <aside id="sidebar" class="w-64 bg-white shadow-xl z-40 hidden md:flex flex-col justify-between absolute md:relative h-full">
             <div>
-                <div class="h-20 flex items-center justify-center border-b border-gray-100">
+                <div class="h-20 flex items-center justify-between px-6 border-b border-gray-100">
                     <a href="dashboard_admin.php" class="flex items-center gap-2 text-2xl font-bold text-alkasva-blue">
                         <img src="../img/logo.png" alt="Logo" class="h-8 w-auto"> 
-                        <span>Admin Panel</span>
+                        <span class="text-sm md:text-xl whitespace-nowrap">Admin Panel</span>
                     </a>
+                    <button onclick="toggleSidebar()" class="md:hidden text-gray-400 hover:text-red-500 transition text-2xl">
+                        <i class="fa-solid fa-times"></i>
+                    </button>
                 </div>
 
                  <nav class="mt-6 px-4 space-y-2">
@@ -114,9 +117,10 @@ $result_inbox = mysqli_query($conn, $query_inbox);
         <main class="flex-1 overflow-y-auto relative">
             
             <header class="bg-white shadow-sm sticky top-0 z-10 px-8 py-4 flex justify-between items-center">
-    <div>
-        <h2 class="text-xl font-bold text-gray-800">Verifikasi Pembayaran</h2>
-        <p class="text-sm text-gray-500">Pantau dan kelola transaksi masuk dari klien.</p>
+    <button onclick="toggleSidebar()" class="md:hidden text-alkasva-blue text-2xl"><i class="fa-solid fa-bars"></i></button>
+    <div class="absolute left-1/2 transform -translate-x-1/2 md:relative md:left-0 md:transform-none pointer-events-none md:pointer-events-auto">
+        <h2 class="text-lg md:text-xl font-bold text-gray-800 pointer-events-auto whitespace-nowrap">Verifikasi Pembayaran</h2>
+        <p class="text-sm text-gray-500 hidden md:block pointer-events-auto">Pantau dan kelola transaksi masuk dari klien.</p>
     </div>
     <div class="flex items-center gap-4">
         <div class="text-right hidden md:block">
@@ -218,6 +222,17 @@ $result_inbox = mysqli_query($conn, $query_inbox);
         if(confirm("Lakukan sinkronisasi ulang status transaksi #" + orderId + "?")) {
             // Anda bisa membuat file 'sync_status.php' yang berisi API call ke Midtrans
             window.location.href = `sync_status.php?order_id=${orderId}`;
+        }
+    }
+
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        if (sidebar.classList.contains('hidden')) {
+            sidebar.classList.remove('hidden');
+            sidebar.classList.add('flex');
+        } else {
+            sidebar.classList.add('hidden');
+            sidebar.classList.remove('flex');
         }
     }
 </script>

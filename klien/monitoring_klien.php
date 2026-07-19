@@ -57,13 +57,16 @@ $nama_klien = $_SESSION['name'];
 
     <div class="flex h-screen overflow-hidden">
         
-        <aside class="w-64 bg-white shadow-xl z-20 hidden md:flex flex-col justify-between">
+        <aside id="sidebar" class="w-64 bg-white shadow-xl z-40 hidden md:flex flex-col justify-between absolute md:relative h-full">
             <div>
-                <div class="h-20 flex items-center justify-center border-b border-gray-100">
+                <div class="h-20 flex items-center justify-between px-6 border-b border-gray-100">
                     <a href="#" class="text-3xl font-bold text-alkasva-blue flex items-center gap-2 cursor-default">
                         <img src="../img/logo.png" alt="Alkasva Logo" class="h-10 w-auto">
-                        <span class="text-lg hidden md:block">Alkasva</span>
+                        <span class="text-lg font-bold text-alkasva-blue">Alkasva</span>
                     </a>
+                    <button onclick="toggleSidebar()" class="md:hidden text-gray-400 hover:text-red-500 transition text-2xl">
+                        <i class="fa-solid fa-times"></i>
+                    </button>
                 </div>
                 <nav class="mt-6 px-4 space-y-2">
                     <a href="dashboard_klien.php" class="nav-link flex items-center px-4 py-3 rounded-lg font-medium transition-colors">
@@ -90,10 +93,10 @@ $nama_klien = $_SESSION['name'];
         <main class="flex-1 overflow-y-auto relative bg-gray-50">
             
             <header class="bg-white shadow-sm sticky top-0 z-10 px-8 py-4 flex justify-between items-center">
-                <button class="md:hidden text-alkasva-blue text-2xl"><i class="fa-solid fa-bars"></i></button>
-                <div>
-                    <h2 class="text-xl font-bold text-gray-800">Monitoring Progress</h2>
-                    <p class="text-sm text-gray-500">Pantau perkembangan proyek Anda secara real-time</p>
+                <button onclick="toggleSidebar()" class="md:hidden text-alkasva-blue text-2xl"><i class="fa-solid fa-bars"></i></button>
+                <div class="absolute left-1/2 transform -translate-x-1/2 md:relative md:left-0 md:transform-none pointer-events-none md:pointer-events-auto">
+                    <h2 class="text-xl md:text-xl font-bold text-gray-800 pointer-events-auto whitespace-nowrap">Monitoring Progress</h2>
+                    <p class="text-sm text-gray-500 hidden md:block pointer-events-auto">Pantau perkembangan proyek Anda secara real-time</p>
                 </div>
                 <div class="flex items-center gap-4">
                     <div class="text-right hidden md:block">
@@ -106,7 +109,7 @@ $nama_klien = $_SESSION['name'];
                 </div>
             </header>
 
-            <h3 class="text-xl font-bold text-gray-800 mt-8 mb-4 border-l-4 border-alkasva-blue pl-3">Dokumen Proyek Anda</h3>
+            <h3 class="text-xl font-bold text-gray-800 mt-8 mb-4 border-l-4 border-alkasva-blue pl-3 hidden md:block">Dokumen Proyek Anda</h3>
 
                 <div class="p-8 max-w-5xl mx-auto space-y-8">
 
@@ -229,7 +232,7 @@ $nama_klien = $_SESSION['name'];
 
 
                 <div>
-                    <h3 class="text-xl font-bold text-gray-800 mb-4 border-l-4 border-purple-600 pl-3 flex items-center gap-2">
+                    <h3 class="text-xl mt-10 font-bold text-gray-800 mb-4 border-l-4 border-purple-600 pl-3 flex items-center gap-2">
                         <i class="fa-solid fa-bars-progress text-purple-600"></i> Laporan Progress Lapangan
                     </h3>
 
@@ -343,6 +346,17 @@ $nama_klien = $_SESSION['name'];
                 }, 300);
             });
         });
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            if (sidebar.classList.contains('hidden')) {
+                sidebar.classList.remove('hidden');
+                sidebar.classList.add('flex');
+            } else {
+                sidebar.classList.add('hidden');
+                sidebar.classList.remove('flex');
+            }
+        }
     </script>
 </body>
 </html>

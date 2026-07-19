@@ -65,13 +65,16 @@ $nama_tim = $_SESSION['name'] ?? 'Anggota Tim';
 
     <div class="flex h-screen overflow-hidden">
         
-        <aside class="w-64 bg-white shadow-xl z-20 hidden md:flex flex-col justify-between">
+        <aside id="sidebar" class="w-64 bg-white shadow-xl z-40 hidden md:flex flex-col justify-between absolute md:relative h-full">
             <div>
-                <div class="h-20 flex items-center justify-center border-b border-gray-100">
-                    <a href="#" class="text-3xl font-bold text-alkasva-blue flex items-center gap-2 cursor-default">
-                        <img src="../img/logo.png" alt="Alkasva Logo" class="h-10 w-auto">
-                        <span class="text-lg hidden md:block">Alkasva</span>
+                <div class="h-20 flex items-center justify-between px-6 border-b border-gray-100">
+                    <a href="dashboard_tim.php" class="text-3xl font-bold text-alkasva-blue flex items-center gap-2 cursor-default">
+                        <img src="../img/logo.png" alt="Logo" class="h-8 w-auto"> 
+                        <span class="text-sm md:text-lg whitespace-nowrap">Admin Panel</span>
                     </a>
+                    <button onclick="toggleSidebar()" class="md:hidden text-gray-400 hover:text-red-500 transition text-2xl">
+                        <i class="fa-solid fa-times"></i>
+                    </button>
                 </div>
                 
                 <div class="px-6 py-4 border-b border-gray-100 bg-gradient-to-r from-alkasva-blue/5 to-alkasva-purple/5">
@@ -104,19 +107,17 @@ $nama_tim = $_SESSION['name'] ?? 'Anggota Tim';
         <main class="flex-1 overflow-y-auto relative bg-gray-50">
             
             <header class="bg-white shadow-sm sticky top-0 z-10 px-8 py-4 flex justify-between items-center">
-                <button class="md:hidden text-alkasva-blue text-2xl"><i class="fa-solid fa-bars"></i></button>
-                <div>
-                    <h2 class="text-xl font-bold text-gray-800">Input Data Proyek</h2>
-                    <p class="text-sm text-gray-500">Kelola Desain, RAB, dan Progress Mingguan</p>
+                <button onclick="toggleSidebar()" class="md:hidden text-alkasva-blue text-2xl"><i class="fa-solid fa-bars"></i></button>
+                <div class="absolute left-1/2 transform -translate-x-1/2 md:relative md:left-0 md:transform-none pointer-events-none md:pointer-events-auto">
+                    <h2 class="text-lg md:text-xl font-bold text-gray-800 pointer-events-auto whitespace-nowrap">Input Data Proyek</h2>
+                    <p class="text-sm text-gray-500 hidden md:block pointer-events-auto">Kelola Desain, RAB, dan Progress Mingguan</p>
                 </div>
                 <div class="flex items-center gap-4">
                     <div class="text-right hidden md:block">
                         <p class="text-sm font-bold text-gray-700"><?php echo htmlspecialchars($nama_tim); ?></p>
                         <p class="text-xs text-purple-600 font-medium">Tim Teknis</p>
                     </div>
-                    <div class="w-10 h-10 bg-gradient-to-br from-alkasva-blue to-alkasva-purple text-white rounded-full flex items-center justify-center font-bold text-lg shadow-md">
-                        <i class="fa-solid fa-helmet-safety"></i>
-                    </div>
+                    
                 </div>
             </header>
 
@@ -138,7 +139,7 @@ $nama_tim = $_SESSION['name'] ?? 'Anggota Tim';
                     <div class="p-8 md:p-10">
 
                         <div id="tab-desain" class="animate-fade-in block">
-                            <h3 class="text-2xl font-bold text-gray-800 mb-6">Upload Dokumen Proyek</h3>
+                            <h3 class="text-xl md:text-2xl font-bold text-gray-800 mb-6">Upload Dokumen Proyek</h3>
                             
                             <form action="proses_upload_tim.php" method="POST" enctype="multipart/form-data" class="space-y-6">
                                 
@@ -221,10 +222,8 @@ $nama_tim = $_SESSION['name'] ?? 'Anggota Tim';
                         <div id="tab-progress" class="hidden animate-fade-in">
                             
                             <div class="flex items-center justify-between mb-6">
-                                <h3 class="text-2xl font-bold text-gray-800">Update Progress Mingguan</h3>
-                                <span class="text-sm text-purple-600 bg-purple-50 px-3 py-1 rounded-full font-semibold border border-purple-100">
-                                    <i class="fa-solid fa-pen-to-square mr-1"></i> Mode Input
-                                </span>
+                                <h3 class="text-xl md:text-2xl font-bold text-gray-800 whitespace-nowrap">Update Progress Mingguan</h3>
+                                
                             </div>
 
                             <form action="proses_progress_tim.php" method="POST" enctype="multipart/form-data">
@@ -304,7 +303,7 @@ $nama_tim = $_SESSION['name'] ?? 'Anggota Tim';
                                                     class="w-full px-4 py-3.5 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-alkasva-purple focus:bg-white transition">
                                             </div>
                                             <div>
-                                                <label class="block text-sm font-bold text-gray-700 mb-2">Persen (%)</label>
+                                                <label class="block text-sm font-bold text-gray-700 mb-2 whitespace-nowrap">Persen (%)</label>
                                                 <div class="relative">
                                                     <input type="number" name="persen" min="0" max="100" placeholder="0-100" required
                                                         class="w-full pl-4 pr-8 py-3.5 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-alkasva-purple focus:bg-white transition font-bold text-center text-alkasva-blue">
@@ -392,5 +391,17 @@ $nama_tim = $_SESSION['name'] ?? 'Anggota Tim';
             }
         }
     </script>
+<script>
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        if (sidebar.classList.contains('hidden')) {
+            sidebar.classList.remove('hidden');
+            sidebar.classList.add('flex');
+        } else {
+            sidebar.classList.add('hidden');
+            sidebar.classList.remove('flex');
+        }
+    }
+</script>
 </body>
 </html>

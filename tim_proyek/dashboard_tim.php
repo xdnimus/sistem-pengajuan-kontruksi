@@ -80,13 +80,16 @@ $q_pengajuan_aktif = mysqli_query($conn, "SELECT * FROM pengajuan WHERE status_p
 
     <div class="flex h-screen overflow-hidden">
         
-        <aside class="w-64 bg-white shadow-xl z-20 hidden md:flex flex-col justify-between">
+        <aside id="sidebar" class="w-64 bg-white shadow-xl z-40 hidden md:flex flex-col justify-between absolute md:relative h-full">
             <div>
-                <div class="h-20 flex items-center justify-center border-b border-gray-100">
-                    <a href="#" class="text-3xl font-bold text-alkasva-blue flex items-center gap-2 cursor-default">
-                        <img src="../img/logo.png" alt="Logo" class="h-10 w-auto"> 
-                        <span class="text-lg hidden md:block">Alkasva</span>
+                <div class="h-20 flex items-center justify-between px-6 border-b border-gray-100">
+                    <a href="dashboard_tim.php" class="text-3xl font-bold text-alkasva-blue flex items-center gap-2 cursor-default">
+                        <img src="../img/logo.png" alt="Logo" class="h-8 w-auto"> 
+                        <span class="text-sm md:text-lg whitespace-nowrap">Admin Panel</span>
                     </a>
+                    <button onclick="toggleSidebar()" class="md:hidden text-gray-400 hover:text-red-500 transition text-2xl">
+                        <i class="fa-solid fa-times"></i>
+                    </button>
                 </div>
                 
                 <div class="px-6 py-4 border-b border-gray-100 bg-gradient-to-r from-alkasva-blue/5 to-alkasva-purple/5">
@@ -119,19 +122,17 @@ $q_pengajuan_aktif = mysqli_query($conn, "SELECT * FROM pengajuan WHERE status_p
         <main class="flex-1 overflow-y-auto relative bg-gray-50">
             
             <header class="bg-white shadow-sm sticky top-0 z-10 px-8 py-4 flex justify-between items-center">
-                <button class="md:hidden text-alkasva-blue text-2xl"><i class="fa-solid fa-bars"></i></button>
-                <div>
-                    <h2 class="text-xl font-bold text-gray-800">Dashboard Overview</h2>
-                    <p class="text-sm text-gray-500">Ringkasan aktivitas dan status proyek</p>
+                <button onclick="toggleSidebar()" class="md:hidden text-alkasva-blue text-2xl"><i class="fa-solid fa-bars"></i></button>
+                <div class="absolute left-1/2 transform -translate-x-1/2 md:relative md:left-0 md:transform-none pointer-events-none md:pointer-events-auto">
+                    <h2 class="text-lg md:text-xl font-bold text-gray-800 pointer-events-auto whitespace-nowrap">Dashboard Overview</h2>
+                    <p class="text-sm text-gray-500 hidden md:block pointer-events-auto">Ringkasan aktivitas dan status proyek</p>
                 </div>
                 <div class="flex items-center gap-4">
                     <div class="text-right hidden md:block">
                         <p class="text-sm font-bold text-gray-700"><?php echo htmlspecialchars($nama_tim); ?></p>
                         <p class="text-xs text-purple-600 font-medium">Tim Teknis</p>
                     </div>
-                    <div class="w-10 h-10 bg-gradient-to-br from-alkasva-blue to-alkasva-purple text-white rounded-full flex items-center justify-center font-bold text-lg shadow-md">
-                        <i class="fa-solid fa-helmet-safety"></i>
-                    </div>
+                   
                 </div>
             </header>
 
@@ -304,5 +305,17 @@ $q_pengajuan_aktif = mysqli_query($conn, "SELECT * FROM pengajuan WHERE status_p
             </div> 
         </main> 
     </div> 
+<script>
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        if (sidebar.classList.contains('hidden')) {
+            sidebar.classList.remove('hidden');
+            sidebar.classList.add('flex');
+        } else {
+            sidebar.classList.add('hidden');
+            sidebar.classList.remove('flex');
+        }
+    }
+</script>
 </body>
 </html>

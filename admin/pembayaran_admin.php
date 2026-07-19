@@ -122,14 +122,17 @@ $q_riwayat = mysqli_query($conn, "SELECT t.*, k.nama_klien, p.deskripsi_proyek
 
     <div class="flex h-screen overflow-hidden">
         
-        <aside class="w-64 bg-white shadow-xl z-20 hidden md:flex flex-col justify-between">
+        <aside id="sidebar" class="w-64 bg-white shadow-xl z-40 hidden md:flex flex-col justify-between absolute md:relative h-full">
             <div>
-                <div class="h-20 flex items-center justify-center border-b border-gray-100">
+                <div class="h-20 flex items-center justify-between px-6 border-b border-gray-100">
                     <a href="dashboard_admin.php" class="flex items-center gap-2 text-2xl font-bold text-alkasva-blue">
                         <img src="../img/logo.png" alt="Logo" class="h-8 w-auto"> 
-                        <span>Admin Panel</span>
+                        <span class="text-sm md:text-xl whitespace-nowrap">Admin Panel</span>
                     </a>
-                </div>
+                    <button onclick="toggleSidebar()" class="md:hidden text-gray-400 hover:text-red-500 transition text-2xl">
+                        <i class="fa-solid fa-times"></i>
+                    </button>
+                </div>  
                 <nav class="mt-6 px-4 space-y-2">
                     <a href="dashboard_admin.php" class="nav-link flex items-center px-4 py-3 rounded-lg font-medium text-gray-600 transition-colors"><i class="fa-solid fa-house w-6"></i> Dashboard</a>
                     <a href="survei.php" class="nav-link flex items-center px-4 py-3 rounded-lg font-medium text-gray-600 transition-colors"><i class="fa-solid fa-calendar-check w-6"></i> Jadwal Survei</a>
@@ -143,12 +146,13 @@ $q_riwayat = mysqli_query($conn, "SELECT t.*, k.nama_klien, p.deskripsi_proyek
             </div>
         </aside>
 
-        <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 p-8">
+        <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50">
             
-            <div class="flex justify-between items-center mb-8">
-                <div>
-                    <h2 class="text-2xl font-bold text-gray-800">Kelola Tagihan Klien</h2>
-                    <p class="text-sm text-gray-500">Buat tagihan baru yang akan muncul di dashboard klien.</p>
+            <header class="bg-white shadow-sm sticky top-0 z-10 px-8 py-4 flex justify-between items-center mb-8">
+                <button onclick="toggleSidebar()" class="md:hidden text-alkasva-blue text-2xl"><i class="fa-solid fa-bars"></i></button>
+                <div class="absolute left-1/2 transform -translate-x-1/2 md:relative md:left-0 md:transform-none pointer-events-none md:pointer-events-auto">
+                    <h2 class="text-lg md:text-xl font-bold text-gray-800 pointer-events-auto whitespace-nowrap">Kelola Tagihan Klien</h2>
+                    <p class="text-sm text-gray-500 hidden md:block pointer-events-auto">Buat tagihan baru yang akan muncul di dashboard klien.</p>
                 </div>
                 <div class="flex items-center gap-4">
                     <div class="text-right hidden md:block">
@@ -157,7 +161,9 @@ $q_riwayat = mysqli_query($conn, "SELECT t.*, k.nama_klien, p.deskripsi_proyek
                     </div>
                     <div class="h-10 w-10 bg-alkasva-blue text-white rounded-full flex items-center justify-center text-lg font-bold"><?php echo substr($nama_admin, 0, 1); ?></div>
                 </div>
-            </div>
+            </header>
+
+            <div class="p-8">
 
             <?php if ($pesan_sukses): ?>
             <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded shadow-sm relative">
@@ -209,8 +215,8 @@ $q_riwayat = mysqli_query($conn, "SELECT t.*, k.nama_klien, p.deskripsi_proyek
                 <div class="lg:col-span-2">
                     <div class="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
                         <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50">
-                            <h3 class="font-bold text-gray-800">Riwayat Tagihan & Transaksi</h3>
-                            <span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full">Real-time</span>
+                            <h3 class="font-bold  text-gray-800 whitespace-nowrap">Riwayat Tagihan <span class="hidden md:inline">& Transaksi</span> </h3>
+                            <span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full whitespace-nowrap">Real-time</span>
                         </div>
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse">
@@ -312,6 +318,17 @@ $q_riwayat = mysqli_query($conn, "SELECT t.*, k.nama_klien, p.deskripsi_proyek
         function closeEditModal() {
             document.getElementById('editModal').classList.add('hidden');
             document.getElementById('editModal').classList.remove('flex');
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            if (sidebar.classList.contains('hidden')) {
+                sidebar.classList.remove('hidden');
+                sidebar.classList.add('flex');
+            } else {
+                sidebar.classList.add('hidden');
+                sidebar.classList.remove('flex');
+            }
         }
     </script>
 </body>

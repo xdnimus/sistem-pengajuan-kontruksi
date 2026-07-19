@@ -76,13 +76,16 @@ $result_inbox = mysqli_query($conn, $query_inbox);
 
     <div class="flex h-screen overflow-hidden">
         
-        <aside class="w-64 bg-white shadow-xl z-20 hidden md:flex flex-col justify-between">
+        <aside id="sidebar" class="w-64 bg-white shadow-xl z-40 hidden md:flex flex-col justify-between absolute md:relative h-full">
             <div>
-                <div class="h-20 flex items-center justify-center border-b border-gray-100">
+                <div class="h-20 flex items-center justify-between px-6 border-b border-gray-100">
                     <a href="dashboard_admin.php" class="flex items-center gap-2 text-2xl font-bold text-alkasva-blue">
                         <img src="../img/logo.png" alt="Logo" class="h-8 w-auto"> 
-                        <span>Admin Panel</span>
+                        <span class="text-sm md:text-xl whitespace-nowrap">Admin Panel</span>
                     </a>
+                    <button onclick="toggleSidebar()" class="md:hidden text-gray-400 hover:text-red-500 transition text-2xl">
+                        <i class="fa-solid fa-times"></i>
+                    </button>
                 </div>
 
                 <nav class="mt-6 px-4 space-y-2">
@@ -114,7 +117,10 @@ $result_inbox = mysqli_query($conn, $query_inbox);
         <main class="flex-1 overflow-y-auto relative">
             
             <header class="bg-white shadow-sm sticky top-0 z-10 px-8 py-4 flex justify-between items-center">
-                <h2 class="text-xl font-bold text-gray-800">Dashboard Overview</h2>
+                <button onclick="toggleSidebar()" class="md:hidden text-alkasva-blue text-2xl"><i class="fa-solid fa-bars"></i></button>
+                <div class="absolute left-1/2 transform -translate-x-1/2 md:relative md:left-0 md:transform-none pointer-events-none md:pointer-events-auto">
+                    <h2 class="text-lg md:text-xl font-bold text-gray-800 pointer-events-auto whitespace-nowrap">Dashboard Overview</h2>
+                </div>
                 <div class="flex items-center gap-4">
                     <div class="text-right hidden md:block">
                         <p class="text-sm font-bold text-gray-700"><?php echo htmlspecialchars($nama_admin); ?></p>
@@ -129,31 +135,31 @@ $result_inbox = mysqli_query($conn, $query_inbox);
             <div class="p-8 space-y-8">
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full animate-slide-in">
                 
-                <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-100 flex flex-col items-center justify-center gap-4 hover:shadow-md transition w-full">
-                    <div class="w-14 h-14 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-2xl shadow-inner">
-                        <i class="fa-solid fa-building"></i>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-row items-center gap-6 hover:shadow-md transition w-full">
+                    <div class="w-14 h-14 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-2xl shadow-inner shrink-0">
+                        <i class="fa-solid fa-building "></i>
                     </div>
-                    <div class="text-center">
+                    <div class="text-left">
                         <p class="text-gray-500 text-xs font-bold uppercase tracking-wider">Total Proyek</p>
                         <h3 class="text-3xl font-extrabold text-gray-800 mt-1"><?php echo $d_proyek['total']; ?></h3>
                     </div>
                 </div>
 
-                <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-100 flex flex-col items-center justify-center gap-4 hover:shadow-md transition w-full">
-                    <div class="w-14 h-14 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center text-2xl shadow-inner">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-row items-center gap-6 hover:shadow-md transition w-full">
+                    <div class="w-14 h-14 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center text-2xl shadow-inner shrink-0">
                         <i class="fa-solid fa-users"></i>
                     </div>
-                    <div class="text-center">
+                    <div class="text-left">
                         <p class="text-gray-500 text-xs font-bold uppercase tracking-wider">Total Klien</p>
                         <h3 class="text-3xl font-extrabold text-gray-800 mt-1"><?php echo $d_klien['total']; ?></h3>
                     </div>
                 </div>
 
-                <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-100 flex flex-col items-center justify-center gap-4 hover:shadow-md transition w-full">
-                    <div class="w-14 h-14 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center text-2xl shadow-inner">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-row items-center gap-6 hover:shadow-md transition w-full">
+                    <div class="w-14 h-14 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center text-2xl shadow-inner shrink-0">
                         <i class="fa-solid fa-bell"></i>
                     </div>
-                    <div class="text-center">
+                    <div class="text-left">
                         <p class="text-gray-500 text-xs font-bold uppercase tracking-wider">Perlu Tindakan</p>
                         <h3 class="text-3xl font-extrabold text-gray-800 mt-1"><?php echo $d_pending['total']; ?></h3>
                     </div>
@@ -162,7 +168,7 @@ $result_inbox = mysqli_query($conn, $query_inbox);
             </div>
         </div>
 
-                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden animate-slide-in" style="animation-delay: 0.1s;">
+                <div class="bg-white md:mx-0 mx-8 mb-5 rounded-xl shadow-sm border border-gray-100 overflow-hidden animate-slide-in" style="animation-delay: 0.1s;">
                     <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
                         <h3 class="font-bold text-gray-800">Proyek Terbaru</h3>
                         <a href="survei.php" class="text-xs text-blue-600 font-bold hover:underline">Lihat Semua</a>
@@ -397,6 +403,17 @@ $result_inbox = mysqli_query($conn, $query_inbox);
     document.getElementById('adminChatInput')?.addEventListener('keypress', (e) => {
         if (e.key === 'Enter') sendAdminMessage();
     });
+
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        if (sidebar.classList.contains('hidden')) {
+            sidebar.classList.remove('hidden');
+            sidebar.classList.add('flex');
+        } else {
+            sidebar.classList.add('hidden');
+            sidebar.classList.remove('flex');
+        }
+    }
     </script>
 </body>
 </html>
